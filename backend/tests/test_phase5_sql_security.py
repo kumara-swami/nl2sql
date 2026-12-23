@@ -513,6 +513,8 @@ class GroupHAPIConcurrencyAndDataIntegrityTests(unittest.TestCase):
         # 77 & 79. Structured validation failure without filesystem path leakage
         main.qwen_client = _FakeLLM(["DROP TABLE customers;", "DROP TABLE customers;"])
         with TestClient(main.app) as client:
+            from tests.auth_test_helper import make_admin_headers
+            make_admin_headers(client)
             r_val = client.post("/query", json={"query": "Show all customers", "workspace_id": "ws_p5_api"}).json()
             self.assertFalse(r_val["success"])
             self.assertEqual(r_val["error_category"], "sql_validation_failure")
@@ -528,6 +530,8 @@ class GroupHAPIConcurrencyAndDataIntegrityTests(unittest.TestCase):
         ])
         with patch("main.get_execution_config", return_value=cfg_to):
             with TestClient(main.app) as client:
+                from tests.auth_test_helper import make_admin_headers
+                make_admin_headers(client)
                 r_to = client.post("/query", json={"query": "Show all customers", "workspace_id": "ws_p5_api"}).json()
                 self.assertFalse(r_to["success"])
                 self.assertEqual(r_to["error_category"], "execution_timeout")

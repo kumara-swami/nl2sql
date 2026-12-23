@@ -779,6 +779,8 @@ class GroupIRegressionAndIntegrationTests(unittest.TestCase):
         main.pending_relationship_confirmations.clear()
         main.confirmed_relationships.clear()
         self.client = TestClient(main.app)
+        from tests.auth_test_helper import make_admin_headers
+        make_admin_headers(self.client)
 
     def tearDown(self):
         self.client.close()

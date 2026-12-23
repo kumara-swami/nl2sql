@@ -174,6 +174,8 @@ class _IsolatedBackendMixin:
         main.confirmed_relationships.clear()
 
         self.client = TestClient(main.app)
+        from tests.auth_test_helper import make_admin_headers
+        make_admin_headers(self.client)
 
     def _teardown_isolated_env(self):
         main.qwen_client = self._orig_qwen
@@ -414,13 +416,19 @@ class Phase2DatabaseManagementTests(unittest.TestCase, _IsolatedBackendMixin):
         self.assertIn(t2, schema_resp["tables"])
 
     def test_26_unsafe_original_filenames_produce_safe_storage_and_table_names(self):
-        r1 = self.client.post("/upload", files={"file": ("../123;DROP TABLE x;--.csv", b"id,val\n1,ok\n", "text/csv")})
+        # Phase 9 strictly rejects parent-directory traversal attempts with HTTP 400.
+        trav1 = self.client.post("/upload", files={"file": ("../123;DROP TABLE x;--.csv", b"id,val\n1,ok\n", "text/csv")})
+        self.assertEqual(trav1.status_code, 400)
+        trav2 = self.client.post("/upload", files={"file": ("../../select from where!.csv", b"id,val\n2,ok\n", "text/csv")})
+        self.assertEqual(trav2.status_code, 400)
+
+        # Unsafe punctuation without traversal is sanitized cleanly to safe storage & SQL names.
+        r1 = self.client.post("/upload", files={"file": ("123;DROP TABLE x;--.csv", b"id,val\n1,ok\n", "text/csv")})
         self.assertEqual(r1.status_code, 200)
         data1 = r1.json()
         stored_path = Path(data1["stored_path"])
         self.assertEqual(stored_path.parent.resolve(), self.upload_dir.resolve())
-        # Second upload ensures generate_table_name produces safe SQL identifier.
-        r2 = self.client.post("/upload", files={"file": ("../../select from where!.csv", b"id,val\n2,ok\n", "text/csv")})
+        r2 = self.client.post("/upload", files={"file": ("select from where!.csv", b"id,val\n2,ok\n", "text/csv")})
         self.assertEqual(r2.status_code, 200)
         tbl2 = r2.json()["table_name"]
         self.assertTrue(tbl2.isidentifier() or tbl2.replace("_", "").isalnum())

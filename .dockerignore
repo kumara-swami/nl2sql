@@ -1,0 +1,15 @@
+.git
+.env
+.env.*
+!.env.example
+backups
+backend/venv
+backend/databases
+backend/uploaded_datasets
+frontend/node_modules
+frontend/dist
+**/__pycache__
+**/*.pyc
+*.log
+docs
+phase7_1_live_multilingual_results.json

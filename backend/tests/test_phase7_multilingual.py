@@ -528,6 +528,8 @@ class TestPhase7APIEndToEnd(unittest.TestCase):
             m.clear_history()
 
         self.client = TestClient(main.app)
+        from tests.auth_test_helper import make_admin_headers
+        make_admin_headers(self.client)
 
     def tearDown(self):
         self.client.close()

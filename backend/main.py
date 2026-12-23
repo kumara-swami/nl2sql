@@ -8,11 +8,30 @@ import sqlglot
 from sqlglot import exp
 from sqlalchemy import inspect
 
-from fastapi import FastAPI, File, Form, Query, UploadFile, HTTPException
+from fastapi import Depends, FastAPI, File, Form, Query, Request, Response, UploadFile, HTTPException
 from fastapi.openapi.utils import get_openapi
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+
+from config import get_settings
+from security.auth_service import (
+    AuthConflictError,
+    AuthError,
+    AuthNotFoundError,
+    AuthService,
+    AuthValidationError,
+    AuthenticatedUser,
+    AuthorizationError,
+)
+from security.middleware import (
+    RequestContextMiddleware,
+    SlidingWindowRateLimiter,
+    configure_logging,
+    get_client_ip,
+    request_id_var,
+    user_id_var,
+)
 
 from dataset.config import get_dataset_config
 from dataset.uploader import cleanup_uploaded_file, save_uploaded_file
@@ -97,10 +116,13 @@ from visualization.visualization_engine import VisualizationEngine
 
 
 # ================================================================
-# FASTAPI APPLICATION
+# CONFIGURATION, LOGGING & FASTAPI APPLICATION
 # ================================================================
 
+settings = get_settings(strict=True)
+configure_logging(settings)
 logger = logging.getLogger("nl_to_sql")
+rate_limiter = SlidingWindowRateLimiter()
 
 
 def _sanitize_public_error(message: str | None, fallback: str = "An error occurred.") -> str:
@@ -111,16 +133,30 @@ def _sanitize_public_error(message: str | None, fallback: str = "An error occurr
     text = re.sub(r"[A-Za-z]:\\[^\s'\";]+", "<redacted_path>", text)
     text = re.sub(r"/(?:tmp|var|home|Users|app|etc)/[^\s'\";]+", "<redacted_path>", text)
     return text
-if not logger.handlers:
-    logging.basicConfig(
-        level=logging.INFO,
-        format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
-    )
 
 
 @asynccontextmanager
 async def _lifespan(_app: FastAPI):
+    logger.info(
+        "application_startup",
+        extra={
+            "event": "application_startup",
+            "app_env": settings.app_env,
+            "auth_enabled": settings.auth_enabled,
+            "ollama_model": settings.ollama_model,
+        },
+    )
     dataset_registry.ensure_default_workspace()
+    auth_service.initialize()
+    try:
+        bootstrapped = auth_service.bootstrap_admin_if_configured()
+        if bootstrapped:
+            logger.info(
+                "admin_bootstrap_created",
+                extra={"event": "admin_bootstrap_created", "user_id": bootstrapped["user_id"]},
+            )
+    except Exception as exc:
+        logger.warning("Admin bootstrap skipped: %s", _sanitize_public_error(str(exc)))
     try:
         recovered = recover_workspace_state(
             dataset_registry,
@@ -128,10 +164,10 @@ async def _lifespan(_app: FastAPI):
         )
         _sync_active_cache(DatasetRegistry.DEFAULT_WORKSPACE_ID, recovered)
     except Exception as exc:
-        logger.warning("Startup recovery deferred: %s", exc)
+        logger.warning("Startup recovery deferred: %s", _sanitize_public_error(str(exc)))
     yield
-    # Ensure no SQLite handles remain open on shutdown.
     pending_relationship_confirmations.clear()
+    logger.info("application_shutdown", extra={"event": "application_shutdown"})
 
 
 app = FastAPI(
@@ -142,22 +178,47 @@ app = FastAPI(
     ),
     version="1.0.0",
     lifespan=_lifespan,
+    docs_url="/docs" if settings.expose_docs else None,
+    redoc_url="/redoc" if settings.expose_docs else None,
+    openapi_url="/openapi.json" if settings.expose_docs else None,
 )
 
 
+@app.exception_handler(HTTPException)
+async def _sanitized_http_exception_handler(_request: Request, exc: HTTPException):
+    detail = exc.detail
+    if isinstance(detail, str):
+        detail = _sanitize_public_error(detail)
+    headers = dict(exc.headers or {})
+    headers["X-Request-ID"] = request_id_var.get()
+    return JSONResponse(
+        status_code=exc.status_code,
+        headers=headers,
+        content={
+            "success": False,
+            "detail": detail,
+            "request_id": request_id_var.get(),
+        },
+    )
+
+
 # ================================================================
-# CORS CONFIGURATION
+# SECURITY, OBSERVABILITY & STRICT CORS MIDDLEWARE
 # ================================================================
 
 app.add_middleware(
+    RequestContextMiddleware,
+    settings=settings,
+    rate_limiter=rate_limiter,
+    logger=logger,
+)
+app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    ],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=list(settings.cors_allowed_origins),
+    allow_credentials=settings.cors_allow_credentials,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
+    expose_headers=["X-Request-ID", "Retry-After"],
 )
 
 
@@ -169,8 +230,15 @@ conversation_manager = ConversationManager()
 conversation_managers: dict[str, ConversationManager] = {
     DatasetRegistry.DEFAULT_WORKSPACE_ID: conversation_manager,
 }
-qwen_client = QwenClient()
+qwen_client = QwenClient(
+    model_name=settings.ollama_model,
+    base_url=settings.ollama_base_url,
+    timeout=settings.ollama_timeout_s,
+    num_ctx=settings.ollama_num_ctx,
+    keep_alive=settings.ollama_keep_alive,
+)
 dataset_registry = DatasetRegistry()
+auth_service = AuthService(lambda: dataset_registry.registry_path, settings)
 active_workspace_id = DatasetRegistry.DEFAULT_WORKSPACE_ID
 
 current_database_path = None
@@ -2410,6 +2478,194 @@ class WorkspaceCreateRequest(BaseModel):
     workspace_id: str | None = None
 
 
+class AuthRegisterRequest(BaseModel):
+    email: str
+    password: str
+    display_name: str | None = None
+
+
+class AuthLoginRequest(BaseModel):
+    email: str
+    password: str
+
+
+class AuthRefreshRequest(BaseModel):
+    refresh_token: str | None = None
+
+
+class WorkspaceMemberAddRequest(BaseModel):
+    email: str | None = None
+    user_id: str | None = None
+    role: str = "member"
+
+
+class AdminUserStatusRequest(BaseModel):
+    status: str
+
+
+class AdminUserRoleRequest(BaseModel):
+    global_role: str
+
+
+# ================================================================
+# AUTHENTICATION & AUTHORIZATION HELPERS (PHASE 9)
+# ================================================================
+
+_WS_READ_ROLES = frozenset({"admin", "owner", "member"})
+_WS_WRITE_ROLES = frozenset({"admin", "owner"})
+
+
+def _set_refresh_cookie(response: Response, refresh_token: str) -> None:
+    response.set_cookie(
+        key=settings.refresh_cookie_name,
+        value=refresh_token,
+        httponly=True,
+        secure=settings.cookie_secure,
+        samesite=settings.cookie_samesite,
+        max_age=int(settings.refresh_token_ttl_days * 86400),
+        path="/auth",
+    )
+
+
+def _clear_refresh_cookie(response: Response) -> None:
+    response.delete_cookie(
+        key=settings.refresh_cookie_name,
+        httponly=True,
+        secure=settings.cookie_secure,
+        samesite=settings.cookie_samesite,
+        path="/auth",
+    )
+
+
+def _extract_bearer_token(request: Request) -> str | None:
+    header = request.headers.get("authorization", "").strip()
+    if not header:
+        return None
+    parts = header.split(" ", 1)
+    if len(parts) != 2 or parts[0].casefold() != "bearer":
+        return None
+    token = parts[1].strip()
+    return token or None
+
+
+def get_current_user(request: Request) -> AuthenticatedUser:
+    token = _extract_bearer_token(request)
+    if not token:
+        auth_service.record_audit_event(
+            action="auth_missing_token",
+            outcome="denied",
+            request_id=request_id_var.get(),
+            client_ip=get_client_ip(request, trusted_proxy_headers=settings.trusted_proxy_headers),
+            metadata={"path": request.url.path, "method": request.method},
+        )
+        raise HTTPException(
+            status_code=401,
+            detail="Authentication required.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    try:
+        user = auth_service.verify_access_token(token)
+        user_id_var.set(user.user_id)
+        return user
+    except AuthError as exc:
+        logger.warning(
+            "auth_failure",
+            extra={
+                "event": "auth_failure",
+                "path": request.url.path,
+                "method": request.method,
+                "reason": str(exc),
+                "client_ip": get_client_ip(request, trusted_proxy_headers=settings.trusted_proxy_headers),
+            },
+        )
+        auth_service.record_audit_event(
+            action="auth_invalid_token",
+            outcome="denied",
+            request_id=request_id_var.get(),
+            client_ip=get_client_ip(request, trusted_proxy_headers=settings.trusted_proxy_headers),
+            metadata={"path": request.url.path, "method": request.method},
+        )
+        raise HTTPException(
+            status_code=401,
+            detail=str(exc),
+            headers={"WWW-Authenticate": "Bearer"},
+        ) from exc
+
+
+def require_admin(user: AuthenticatedUser) -> AuthenticatedUser:
+    if not user.is_admin:
+        logger.warning(
+            "authorization_denied",
+            extra={
+                "event": "authorization_denied",
+                "user_id": user.user_id,
+                "required_role": "admin",
+            },
+        )
+        auth_service.record_audit_event(
+            action="admin_access_denied",
+            outcome="denied",
+            user_id=user.user_id,
+            request_id=request_id_var.get(),
+        )
+        raise HTTPException(status_code=403, detail="Administrator privileges required.")
+    return user
+
+
+def require_workspace_permission(
+    workspace_id: str,
+    user: AuthenticatedUser,
+    allowed_roles: frozenset[str] = _WS_READ_ROLES,
+    *,
+    action: str = "workspace_access",
+) -> str:
+    try:
+        return auth_service.require_workspace_role(workspace_id, user, allowed_roles)
+    except AuthorizationError as exc:
+        logger.warning(
+            "authorization_denied",
+            extra={
+                "event": "authorization_denied",
+                "user_id": user.user_id,
+                "workspace_id": workspace_id,
+                "action": action,
+            },
+        )
+        auth_service.record_audit_event(
+            action=f"{action}_denied",
+            outcome="denied",
+            user_id=user.user_id,
+            workspace_id=workspace_id,
+            request_id=request_id_var.get(),
+        )
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+
+
+def _resolve_authorized_workspace_id(
+    requested_workspace_id: str | None,
+    user: AuthenticatedUser,
+    *,
+    require_write: bool = False,
+) -> str:
+    allowed = _WS_WRITE_ROLES if require_write else _WS_READ_ROLES
+    cleaned = requested_workspace_id.strip() if isinstance(requested_workspace_id, str) and requested_workspace_id.strip() else None
+    if cleaned:
+        require_workspace_permission(cleaned, user, allowed, action="workspace_access")
+        return cleaned
+    if user.is_admin:
+        candidate = active_workspace_id or DatasetRegistry.DEFAULT_WORKSPACE_ID
+        try:
+            dataset_registry.get_workspace(candidate)
+            return candidate
+        except WorkspaceNotFoundError:
+            return DatasetRegistry.DEFAULT_WORKSPACE_ID
+    roles = auth_service.get_accessible_workspace_roles(user)
+    for ws_id, role in roles.items():
+        if role in allowed:
+            return ws_id
+    raise HTTPException(status_code=403, detail="No accessible workspace found for this account.")
+
+
 def _sync_active_cache(workspace_id: str, recovered: dict) -> None:
     global active_workspace_id
     global current_database_path
@@ -2464,23 +2720,337 @@ def root():
 @app.get("/health")
 def health_check():
     ollama_status = qwen_client.check_status()
-    db_loaded = current_database_path is not None
-    schema_loaded = current_schema is not None
-    if not db_loaded or not schema_loaded:
-        try:
-            recovered = recover_workspace_state(dataset_registry, active_workspace_id)
-            db_loaded = bool(recovered.get("active_tables"))
-            schema_loaded = bool(recovered.get("schema"))
-        except Exception:
-            pass
+    model_ready = bool(ollama_status.get("connected") and ollama_status.get("model_available"))
+    db_loaded = False
+    schema_loaded = False
+    registry_ready = False
+    try:
+        dataset_registry.initialize()
+        registry_ready = True
+        recovered = recover_workspace_state(dataset_registry, DatasetRegistry.DEFAULT_WORKSPACE_ID)
+        db_loaded = bool(recovered.get("active_tables"))
+        schema_loaded = bool(recovered.get("schema"))
+    except Exception:
+        pass
     return {
-        "status": "ok",
-        "workspace_id": active_workspace_id,
-        "registry_path": str(dataset_registry.registry_path),
+        "status": "ok" if registry_ready else "error",
+        "environment": settings.app_env,
+        "auth_enabled": settings.auth_enabled,
+        "registry_ready": registry_ready,
+        "model_status": "ready" if model_ready else "degraded",
         "database_loaded": db_loaded,
         "schema_loaded": schema_loaded,
-        "ollama": ollama_status,
+        "ollama": {
+            "connected": bool(ollama_status.get("connected")),
+            "model_available": bool(ollama_status.get("model_available")),
+            "model": ollama_status.get("model"),
+            "error": _sanitize_public_error(ollama_status.get("error")) if ollama_status.get("error") else None,
+        },
     }
+
+
+@app.get("/health/live")
+def liveness_check():
+    return {"status": "alive"}
+
+
+@app.get("/health/ready")
+def readiness_check(response: Response):
+    registry_ready = False
+    try:
+        dataset_registry.initialize()
+        registry_ready = True
+    except Exception:
+        pass
+    if not registry_ready:
+        response.status_code = 503
+        return {
+            "status": "not_ready",
+            "database_ready": False,
+            "model_status": "unknown",
+        }
+    ollama_status = qwen_client.check_status(timeout=2.0)
+    model_ready = bool(ollama_status.get("connected") and ollama_status.get("model_available"))
+    return {
+        "status": "ready" if model_ready else "degraded",
+        "database_ready": True,
+        "model_status": "ready" if model_ready else "degraded",
+        "model": ollama_status.get("model"),
+    }
+
+
+# ================================================================
+# AUTHENTICATION, MEMBERSHIP & ADMIN APIS (PHASE 9)
+# ================================================================
+
+@app.post("/auth/register", status_code=201)
+def register_account(request: AuthRegisterRequest, http_request: Request, response: Response):
+    client_ip = get_client_ip(http_request, trusted_proxy_headers=settings.trusted_proxy_headers)
+    try:
+        user = auth_service.register_user(
+            email=request.email,
+            password=request.password,
+            display_name=request.display_name,
+        )
+        # Create a private default workspace for non-admin users so they start cleanly isolated
+        if user["global_role"] == "admin":
+            dataset_registry.ensure_default_workspace()
+            try:
+                auth_service.set_workspace_member(
+                    workspace_id=DatasetRegistry.DEFAULT_WORKSPACE_ID,
+                    user_id=user["user_id"],
+                    role="owner",
+                    added_by=user["user_id"],
+                )
+            except Exception:
+                pass
+        else:
+            personal_ws = dataset_registry.create_workspace(
+                name=f"{user['display_name']}'s Workspace"
+            )
+            auth_service.set_workspace_member(
+                workspace_id=personal_ws["workspace_id"],
+                user_id=user["user_id"],
+                role="owner",
+                added_by=user["user_id"],
+            )
+
+        session = auth_service.issue_session_for_user(
+            user["user_id"],
+            user_agent=http_request.headers.get("user-agent"),
+            client_ip=client_ip,
+        )
+        _set_refresh_cookie(response, session["refresh_token"])
+        auth_service.record_audit_event(
+            action="auth_register",
+            outcome="success",
+            user_id=user["user_id"],
+            request_id=request_id_var.get(),
+            client_ip=client_ip,
+        )
+        return {
+            "success": True,
+            "access_token": session["access_token"],
+            "token_type": session["token_type"],
+            "expires_in": session["expires_in"],
+            "user": session["user"],
+        }
+    except AuthValidationError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except AuthConflictError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except AuthorizationError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+
+
+@app.post("/auth/login")
+def login_account(request: AuthLoginRequest, http_request: Request, response: Response):
+    client_ip = get_client_ip(http_request, trusted_proxy_headers=settings.trusted_proxy_headers)
+    try:
+        session = auth_service.authenticate(
+            email=request.email,
+            password=request.password,
+            user_agent=http_request.headers.get("user-agent"),
+            client_ip=client_ip,
+        )
+        _set_refresh_cookie(response, session["refresh_token"])
+        auth_service.record_audit_event(
+            action="auth_login",
+            outcome="success",
+            user_id=session["user"]["user_id"],
+            request_id=request_id_var.get(),
+            client_ip=client_ip,
+        )
+        return {
+            "success": True,
+            "access_token": session["access_token"],
+            "token_type": session["token_type"],
+            "expires_in": session["expires_in"],
+            "user": session["user"],
+        }
+    except AuthError as exc:
+        logger.warning(
+            "login_failed",
+            extra={"event": "login_failed", "client_ip": client_ip},
+        )
+        auth_service.record_audit_event(
+            action="auth_login",
+            outcome="failure",
+            request_id=request_id_var.get(),
+            client_ip=client_ip,
+        )
+        raise HTTPException(
+            status_code=401,
+            detail=str(exc),
+            headers={"WWW-Authenticate": "Bearer"},
+        ) from exc
+
+
+def _verify_cookie_csrf_origin(request: Request, action: str) -> None:
+    """Block cross-site CSRF requests against cookie-authenticated auth endpoints."""
+    allowed_origins = {o.rstrip("/").casefold() for o in settings.cors_allowed_origins}
+    origin = request.headers.get("origin", "").strip().rstrip("/")
+    sec_fetch_site = request.headers.get("sec-fetch-site", "").strip().casefold()
+
+    if origin and origin.casefold() not in allowed_origins:
+        auth_service.record_audit_event(
+            action=f"{action}_csrf_blocked",
+            outcome="denied",
+            request_id=request_id_var.get(),
+            client_ip=get_client_ip(request, trusted_proxy_headers=settings.trusted_proxy_headers),
+            metadata={"reason": "disallowed_origin"},
+        )
+        raise HTTPException(status_code=403, detail="Cross-origin request rejected.")
+
+    if sec_fetch_site == "cross-site":
+        auth_service.record_audit_event(
+            action=f"{action}_csrf_blocked",
+            outcome="denied",
+            request_id=request_id_var.get(),
+            client_ip=get_client_ip(request, trusted_proxy_headers=settings.trusted_proxy_headers),
+            metadata={"reason": "cross_site_fetch"},
+        )
+        raise HTTPException(status_code=403, detail="Cross-site request rejected.")
+
+
+@app.post("/auth/refresh")
+def refresh_account_session(
+    http_request: Request,
+    response: Response,
+    request: AuthRefreshRequest | None = None,
+):
+    _verify_cookie_csrf_origin(http_request, "auth_refresh")
+    client_ip = get_client_ip(http_request, trusted_proxy_headers=settings.trusted_proxy_headers)
+    refresh_token = http_request.cookies.get(settings.refresh_cookie_name)
+    if not refresh_token and request and request.refresh_token:
+        refresh_token = request.refresh_token
+    if not refresh_token:
+        raise HTTPException(status_code=401, detail="Refresh token required.")
+    try:
+        session = auth_service.refresh_session(
+            refresh_token,
+            user_agent=http_request.headers.get("user-agent"),
+            client_ip=client_ip,
+        )
+        _set_refresh_cookie(response, session["refresh_token"])
+        return {
+            "success": True,
+            "access_token": session["access_token"],
+            "token_type": session["token_type"],
+            "expires_in": session["expires_in"],
+            "user": session["user"],
+        }
+    except AuthError as exc:
+        _clear_refresh_cookie(response)
+        raise HTTPException(status_code=401, detail=str(exc)) from exc
+
+
+@app.post("/auth/logout")
+def logout_account(http_request: Request, response: Response):
+    _verify_cookie_csrf_origin(http_request, "auth_logout")
+    bearer = _extract_bearer_token(http_request)
+    uid = None
+    if bearer:
+        try:
+            user = auth_service.verify_access_token(bearer)
+            uid = user.user_id
+            auth_service.revoke_session_by_id(user.session_id)
+        except AuthError:
+            pass
+    cookie_token = http_request.cookies.get(settings.refresh_cookie_name)
+    if cookie_token:
+        auth_service.revoke_session_by_refresh_token(cookie_token)
+    _clear_refresh_cookie(response)
+    auth_service.record_audit_event(
+        action="auth_logout",
+        outcome="success",
+        user_id=uid,
+        request_id=request_id_var.get(),
+        client_ip=get_client_ip(http_request, trusted_proxy_headers=settings.trusted_proxy_headers),
+    )
+    return {"success": True, "message": "Signed out."}
+
+
+@app.get("/auth/me")
+def get_me(current_user: AuthenticatedUser = Depends(get_current_user)):
+    roles = auth_service.get_accessible_workspace_roles(current_user)
+    return {
+        "success": True,
+        "user": current_user.to_public_dict(),
+        "workspace_roles": roles,
+    }
+
+
+@app.get("/admin/users")
+def admin_list_users(
+    limit: int = Query(100, ge=1, le=500),
+    offset: int = Query(0, ge=0),
+    current_user: AuthenticatedUser = Depends(get_current_user),
+):
+    require_admin(current_user)
+    users = auth_service.list_users(limit=limit, offset=offset)
+    return {"success": True, "count": len(users), "users": users}
+
+
+@app.patch("/admin/users/{target_user_id}/status")
+def admin_update_user_status(
+    target_user_id: str,
+    request: AdminUserStatusRequest,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+):
+    require_admin(current_user)
+    try:
+        updated = auth_service.update_user_status(target_user_id, request.status)
+        auth_service.record_audit_event(
+            action="admin_update_user_status",
+            outcome="success",
+            user_id=current_user.user_id,
+            resource_type="user",
+            resource_id=target_user_id,
+            request_id=request_id_var.get(),
+            metadata={"status": request.status},
+        )
+        return {"success": True, "user": updated}
+    except AuthValidationError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except AuthNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.patch("/admin/users/{target_user_id}/role")
+def admin_update_user_role(
+    target_user_id: str,
+    request: AdminUserRoleRequest,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+):
+    require_admin(current_user)
+    try:
+        updated = auth_service.update_user_global_role(target_user_id, request.global_role)
+        auth_service.record_audit_event(
+            action="admin_update_user_role",
+            outcome="success",
+            user_id=current_user.user_id,
+            resource_type="user",
+            resource_id=target_user_id,
+            request_id=request_id_var.get(),
+            metadata={"global_role": request.global_role},
+        )
+        return {"success": True, "user": updated}
+    except AuthValidationError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except AuthNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.get("/admin/audit-events")
+def admin_list_audit_events(
+    limit: int = Query(100, ge=1, le=500),
+    offset: int = Query(0, ge=0),
+    current_user: AuthenticatedUser = Depends(get_current_user),
+):
+    require_admin(current_user)
+    events = auth_service.list_audit_events(limit=limit, offset=offset)
+    return {"success": True, "count": len(events), "events": events}
 
 
 # ================================================================
@@ -2488,29 +3058,64 @@ def health_check():
 # ================================================================
 
 @app.post("/workspaces")
-def create_workspace(request: WorkspaceCreateRequest):
+def create_workspace(
+    request: WorkspaceCreateRequest,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+):
     try:
         ws = dataset_registry.create_workspace(
             name=request.name,
             workspace_id=request.workspace_id,
         )
+        auth_service.set_workspace_member(
+            workspace_id=ws["workspace_id"],
+            user_id=current_user.user_id,
+            role="owner",
+            added_by=current_user.user_id,
+        )
+        auth_service.record_audit_event(
+            action="workspace_create",
+            outcome="success",
+            user_id=current_user.user_id,
+            workspace_id=ws["workspace_id"],
+            request_id=request_id_var.get(),
+        )
+        ws["user_role"] = "admin" if current_user.is_admin else "owner"
         return {"success": True, "workspace": ws}
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
 
 
 @app.get("/workspaces")
-def list_workspaces():
-    workspaces = dataset_registry.list_workspaces()
+def list_workspaces(current_user: AuthenticatedUser = Depends(get_current_user)):
+    all_workspaces = dataset_registry.list_workspaces()
+    if current_user.is_admin:
+        visible = [{**ws, "user_role": "admin"} for ws in all_workspaces]
+    else:
+        role_map = auth_service.get_accessible_workspace_roles(current_user)
+        visible = [
+            {**ws, "user_role": role_map[ws["workspace_id"]]}
+            for ws in all_workspaces
+            if ws["workspace_id"] in role_map
+        ]
+    active_for_user = (
+        active_workspace_id
+        if any(ws["workspace_id"] == active_workspace_id for ws in visible)
+        else (visible[0]["workspace_id"] if visible else None)
+    )
     return {
         "success": True,
-        "active_workspace_id": active_workspace_id,
-        "workspaces": workspaces,
+        "active_workspace_id": active_for_user,
+        "workspaces": visible,
     }
 
 
 @app.get("/workspaces/{workspace_id}")
-def get_workspace_details(workspace_id: str):
+def get_workspace_details(
+    workspace_id: str,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+):
+    role = require_workspace_permission(workspace_id, current_user, _WS_READ_ROLES, action="workspace_read")
     try:
         recovered = recover_workspace_state(dataset_registry, workspace_id)
     except WorkspaceNotFoundError as error:
@@ -2520,7 +3125,8 @@ def get_workspace_details(workspace_id: str):
 
     return {
         "success": True,
-        "workspace": recovered["workspace"],
+        "user_role": role,
+        "workspace": {**recovered["workspace"], "user_role": role},
         "datasets": recovered["active_datasets"],
         "tables": recovered["active_tables"],
         "consistency": {
@@ -2531,8 +3137,85 @@ def get_workspace_details(workspace_id: str):
     }
 
 
+@app.get("/workspaces/{workspace_id}/members")
+def list_workspace_members(
+    workspace_id: str,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+):
+    require_workspace_permission(workspace_id, current_user, _WS_WRITE_ROLES, action="workspace_members_read")
+    members = auth_service.list_workspace_members(workspace_id)
+    return {"success": True, "workspace_id": workspace_id, "members": members}
+
+
+@app.post("/workspaces/{workspace_id}/members")
+def add_workspace_member(
+    workspace_id: str,
+    request: WorkspaceMemberAddRequest,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+):
+    require_workspace_permission(workspace_id, current_user, _WS_WRITE_ROLES, action="workspace_members_write")
+    try:
+        dataset_registry.get_workspace(workspace_id)
+        if request.user_id and request.user_id.strip():
+            target_user_id = request.user_id.strip()
+        elif request.email and request.email.strip():
+            target_user_id = auth_service.get_user_by_email(request.email)["user_id"]
+        else:
+            raise HTTPException(status_code=400, detail="Provide either user_id or email.")
+        member = auth_service.set_workspace_member(
+            workspace_id=workspace_id,
+            user_id=target_user_id,
+            role=request.role,
+            added_by=current_user.user_id,
+        )
+        auth_service.record_audit_event(
+            action="workspace_member_set",
+            outcome="success",
+            user_id=current_user.user_id,
+            workspace_id=workspace_id,
+            resource_type="user",
+            resource_id=target_user_id,
+            request_id=request_id_var.get(),
+            metadata={"role": request.role},
+        )
+        return {"success": True, "member": member}
+    except WorkspaceNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except AuthNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except AuthValidationError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.delete("/workspaces/{workspace_id}/members/{member_user_id}")
+def delete_workspace_member(
+    workspace_id: str,
+    member_user_id: str,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+):
+    require_workspace_permission(workspace_id, current_user, _WS_WRITE_ROLES, action="workspace_members_delete")
+    try:
+        auth_service.remove_workspace_member(workspace_id, member_user_id)
+        auth_service.record_audit_event(
+            action="workspace_member_remove",
+            outcome="success",
+            user_id=current_user.user_id,
+            workspace_id=workspace_id,
+            resource_type="user",
+            resource_id=member_user_id,
+            request_id=request_id_var.get(),
+        )
+        return {"success": True, "workspace_id": workspace_id, "user_id": member_user_id}
+    except AuthNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
 @app.post("/workspaces/{workspace_id}/select")
-def select_workspace(workspace_id: str):
+def select_workspace(
+    workspace_id: str,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+):
+    role = require_workspace_permission(workspace_id, current_user, _WS_READ_ROLES, action="workspace_select")
     try:
         recovered = recover_workspace_state(dataset_registry, workspace_id)
     except WorkspaceNotFoundError as error:
@@ -2543,7 +3226,8 @@ def select_workspace(workspace_id: str):
     _sync_active_cache(workspace_id, recovered)
     return {
         "success": True,
-        "workspace": recovered["workspace"],
+        "user_role": role,
+        "workspace": {**recovered["workspace"], "user_role": role},
         "tables": recovered["active_tables"],
         "schema": recovered["schema"],
     }
@@ -2557,7 +3241,9 @@ def select_workspace(workspace_id: str):
 def list_workspace_relationships(
     workspace_id: str,
     include_stale: bool = Query(False),
+    current_user: AuthenticatedUser = Depends(get_current_user),
 ):
+    require_workspace_permission(workspace_id, current_user, _WS_READ_ROLES, action="relationships_read")
     try:
         recovered = recover_workspace_state(dataset_registry, workspace_id)
         relationships = dataset_registry.list_relationships(
@@ -2589,7 +3275,9 @@ def confirm_workspace_relationship(
     workspace_id: str,
     relationship_id: str,
     reconfirm: bool = Query(False),
+    current_user: AuthenticatedUser = Depends(get_current_user),
 ):
+    require_workspace_permission(workspace_id, current_user, _WS_WRITE_ROLES, action="relationship_confirm")
     try:
         recovered = recover_workspace_state(dataset_registry, workspace_id)
         rel = dataset_registry.confirm_relationship(
@@ -2621,7 +3309,9 @@ def confirm_workspace_relationship(
 def reject_workspace_relationship(
     workspace_id: str,
     relationship_id: str,
+    current_user: AuthenticatedUser = Depends(get_current_user),
 ):
+    require_workspace_permission(workspace_id, current_user, _WS_WRITE_ROLES, action="relationship_reject")
     try:
         recover_workspace_state(dataset_registry, workspace_id)
         rel = dataset_registry.reject_relationship(
@@ -2655,7 +3345,9 @@ def reject_workspace_relationship(
 def create_workspace_conversation(
     workspace_id: str,
     request: ConversationCreateRequest | None = None,
+    current_user: AuthenticatedUser = Depends(get_current_user),
 ):
+    require_workspace_permission(workspace_id, current_user, _WS_READ_ROLES, action="conversation_create")
     try:
         recovered = recover_workspace_state(dataset_registry, workspace_id)
         schema = recovered.get("schema") or {}
@@ -2695,7 +3387,9 @@ def list_workspace_conversations(
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
     include_archived: bool = Query(False),
+    current_user: AuthenticatedUser = Depends(get_current_user),
 ):
+    require_workspace_permission(workspace_id, current_user, _WS_READ_ROLES, action="conversations_list")
     try:
         listing = dataset_registry.list_conversations(
             workspace_id=workspace_id,
@@ -2718,7 +3412,9 @@ def get_workspace_conversation(
     conversation_id: str,
     limit: int = Query(100, ge=1, le=500),
     offset: int = Query(0, ge=0),
+    current_user: AuthenticatedUser = Depends(get_current_user),
 ):
+    require_workspace_permission(workspace_id, current_user, _WS_READ_ROLES, action="conversation_read")
     try:
         conv = dataset_registry.get_conversation(
             conversation_id=conversation_id,
@@ -2741,7 +3437,9 @@ def get_workspace_conversation(
 def get_workspace_conversation_state(
     workspace_id: str,
     conversation_id: str,
+    current_user: AuthenticatedUser = Depends(get_current_user),
 ):
+    require_workspace_permission(workspace_id, current_user, _WS_READ_ROLES, action="conversation_state_read")
     try:
         conv = dataset_registry.get_conversation(
             conversation_id=conversation_id,
@@ -2784,7 +3482,9 @@ def get_workspace_conversation_state(
 def reset_workspace_conversation(
     workspace_id: str,
     conversation_id: str,
+    current_user: AuthenticatedUser = Depends(get_current_user),
 ):
+    require_workspace_permission(workspace_id, current_user, _WS_READ_ROLES, action="conversation_reset")
     try:
         recovered = recover_workspace_state(dataset_registry, workspace_id)
         schema = recovered.get("schema") or {}
@@ -2821,7 +3521,9 @@ def reset_workspace_conversation(
 def delete_workspace_conversation(
     workspace_id: str,
     conversation_id: str,
+    current_user: AuthenticatedUser = Depends(get_current_user),
 ):
+    require_workspace_permission(workspace_id, current_user, _WS_READ_ROLES, action="conversation_delete")
     try:
         deleted = dataset_registry.delete_conversation(
             conversation_id=conversation_id,
@@ -2843,7 +3545,9 @@ def submit_conversation_message(
     workspace_id: str,
     conversation_id: str,
     request: ConversationMessageRequest,
+    current_user: AuthenticatedUser = Depends(get_current_user),
 ):
+    require_workspace_permission(workspace_id, current_user, _WS_READ_ROLES, action="query_execute")
     q_text = request.get_question()
     if not q_text:
         raise HTTPException(status_code=400, detail="Message cannot be empty.")
@@ -2868,11 +3572,12 @@ async def upload_dataset(
     file: UploadFile = File(...),
     workspace_id: str | None = Form(None),
     sheet_name: str | None = Form(None),
+    current_user: AuthenticatedUser = Depends(get_current_user),
 ):
-    target_ws_id = (
-        workspace_id.strip()
-        if isinstance(workspace_id, str) and workspace_id.strip()
-        else active_workspace_id or DatasetRegistry.DEFAULT_WORKSPACE_ID
+    target_ws_id = _resolve_authorized_workspace_id(
+        workspace_id,
+        current_user,
+        require_write=True,
     )
     saved_file_path: Path | None = None
     created_table_name: str | None = None
@@ -3026,22 +3731,22 @@ async def upload_dataset(
 async def upload_multiple_datasets(
     files: list[UploadFile] = File(...),
     workspace_id: str | None = Form(None),
+    current_user: AuthenticatedUser = Depends(get_current_user),
 ):
     """
     Upload multiple CSV/Excel files into separate tables in the same
     workspace SQLite database without overwriting existing datasets.
     """
+    target_ws_id = _resolve_authorized_workspace_id(
+        workspace_id,
+        current_user,
+        require_write=True,
+    )
     if not files:
         raise HTTPException(
             status_code=400,
             detail="Please select at least one CSV or Excel file.",
         )
-
-    target_ws_id = (
-        workspace_id.strip()
-        if isinstance(workspace_id, str) and workspace_id.strip()
-        else active_workspace_id or DatasetRegistry.DEFAULT_WORKSPACE_ID
-    )
 
     prepared_datasets = []
     saved_paths: list[Path] = []
@@ -3200,8 +3905,13 @@ async def upload_multiple_datasets(
 def list_datasets(
     workspace_id: str | None = Query(None),
     include_deleted: bool = Query(False),
+    current_user: AuthenticatedUser = Depends(get_current_user),
 ):
-    target_ws_id = workspace_id or active_workspace_id or DatasetRegistry.DEFAULT_WORKSPACE_ID
+    target_ws_id = _resolve_authorized_workspace_id(
+        workspace_id,
+        current_user,
+        require_write=False,
+    )
     try:
         datasets = dataset_registry.list_datasets(
             workspace_id=target_ws_id,
@@ -3221,9 +3931,11 @@ def list_datasets(
 def get_dataset_metadata(
     dataset_id: str,
     workspace_id: str | None = Query(None),
+    current_user: AuthenticatedUser = Depends(get_current_user),
 ):
     try:
         dataset = dataset_registry.get_dataset(dataset_id, workspace_id=workspace_id)
+        require_workspace_permission(dataset["workspace_id"], current_user, _WS_READ_ROLES, action="dataset_read")
         return {"success": True, "dataset": dataset}
     except DatasetNotFoundError as error:
         raise HTTPException(status_code=404, detail=str(error))
@@ -3235,9 +3947,11 @@ def get_dataset_metadata(
 def get_dataset_schema(
     dataset_id: str,
     workspace_id: str | None = Query(None),
+    current_user: AuthenticatedUser = Depends(get_current_user),
 ):
     try:
         dataset = dataset_registry.get_dataset(dataset_id, workspace_id=workspace_id)
+        require_workspace_permission(dataset["workspace_id"], current_user, _WS_READ_ROLES, action="dataset_schema_read")
         if dataset["status"] != "active":
             raise HTTPException(status_code=400, detail="Dataset is deleted; restore it before querying schema.")
         recovered = recover_workspace_state(dataset_registry, dataset["workspace_id"])
@@ -3270,9 +3984,11 @@ def get_dataset_schema(
 def get_dataset_profile(
     dataset_id: str,
     workspace_id: str | None = Query(None),
+    current_user: AuthenticatedUser = Depends(get_current_user),
 ):
     try:
         dataset = dataset_registry.get_dataset(dataset_id, workspace_id=workspace_id)
+        require_workspace_permission(dataset["workspace_id"], current_user, _WS_READ_ROLES, action="dataset_profile_read")
         recovered = recover_workspace_state(dataset_registry, dataset["workspace_id"])
         live_profile = None
         if recovered.get("schema_profile"):
@@ -3298,12 +4014,24 @@ def get_dataset_profile(
 def delete_dataset(
     dataset_id: str,
     workspace_id: str | None = Query(None),
+    current_user: AuthenticatedUser = Depends(get_current_user),
 ):
     try:
+        existing = dataset_registry.get_dataset(dataset_id, workspace_id=workspace_id)
+        require_workspace_permission(existing["workspace_id"], current_user, _WS_WRITE_ROLES, action="dataset_delete")
         deleted = dataset_registry.soft_delete_dataset(dataset_id, workspace_id=workspace_id)
         recovered = recover_workspace_state(dataset_registry, deleted["workspace_id"])
         if deleted["workspace_id"] == active_workspace_id:
             _sync_active_cache(deleted["workspace_id"], recovered)
+        auth_service.record_audit_event(
+            action="dataset_delete",
+            outcome="success",
+            user_id=current_user.user_id,
+            workspace_id=deleted["workspace_id"],
+            resource_type="dataset",
+            resource_id=dataset_id,
+            request_id=request_id_var.get(),
+        )
         return {
             "success": True,
             "message": f"Dataset '{dataset_id}' soft-deleted.",
@@ -3321,12 +4049,24 @@ def delete_dataset(
 def restore_dataset(
     dataset_id: str,
     workspace_id: str | None = Query(None),
+    current_user: AuthenticatedUser = Depends(get_current_user),
 ):
     try:
+        existing = dataset_registry.get_dataset(dataset_id, workspace_id=workspace_id)
+        require_workspace_permission(existing["workspace_id"], current_user, _WS_WRITE_ROLES, action="dataset_restore")
         restored = dataset_registry.restore_dataset(dataset_id, workspace_id=workspace_id)
         recovered = recover_workspace_state(dataset_registry, restored["workspace_id"])
         if restored["workspace_id"] == active_workspace_id:
             _sync_active_cache(restored["workspace_id"], recovered)
+        auth_service.record_audit_event(
+            action="dataset_restore",
+            outcome="success",
+            user_id=current_user.user_id,
+            workspace_id=restored["workspace_id"],
+            resource_type="dataset",
+            resource_id=dataset_id,
+            request_id=request_id_var.get(),
+        )
         return {
             "success": True,
             "message": f"Dataset '{dataset_id}' restored.",
@@ -3345,8 +4085,15 @@ def restore_dataset(
 # ================================================================
 
 @app.get("/schema")
-def get_schema(workspace_id: str | None = Query(None)):
-    target_ws_id = workspace_id or active_workspace_id or DatasetRegistry.DEFAULT_WORKSPACE_ID
+def get_schema(
+    workspace_id: str | None = Query(None),
+    current_user: AuthenticatedUser = Depends(get_current_user),
+):
+    target_ws_id = _resolve_authorized_workspace_id(
+        workspace_id,
+        current_user,
+        require_write=False,
+    )
     try:
         recovered = recover_workspace_state(dataset_registry, target_ws_id)
     except WorkspaceNotFoundError as error:
@@ -3383,8 +4130,17 @@ def get_schema(workspace_id: str | None = Query(None)):
 # ================================================================
 
 @app.post("/query")
-def execute_natural_language_query(request: QueryRequest):
-    return _execute_query_pipeline(request, require_explicit_workspace=False)
+def execute_natural_language_query(
+    request: QueryRequest,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+):
+    target_ws_id = _resolve_authorized_workspace_id(
+        request.workspace_id,
+        current_user,
+        require_write=False,
+    )
+    scoped_req = request.model_copy(update={"workspace_id": target_ws_id})
+    return _execute_query_pipeline(scoped_req, require_explicit_workspace=True)
 
 
 def _execute_query_pipeline(

@@ -1,0 +1,11 @@
+{
+  "seed": 42,
+  "dev_ratio_target": 0.7,
+  "split_hash": "9e96ad7fd8ca517d1795053b888a4d91f288f37d47663c542302975d7ef5243a",
+  "dev_intent_count": 70,
+  "test_intent_count": 30,
+  "dev_record_count": 280,
+  "test_record_count": 120,
+  "dev_sha256": "b639daf6a64bf6118d69cc4d2a8b725691d8d19ca338bb65e58aba79e0e635d9",
+  "test_sha256": "7824c8aafdd17371298b3cabc44b4f6dff6726313aced1bd5541ee00c5e45bfb"
+}

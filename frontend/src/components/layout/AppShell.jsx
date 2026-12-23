@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useApp } from "../../context/AppContext";
+import { useAuth } from "../../context/AuthContext";
 import { NAV_ITEMS, RESPONSE_LANGUAGE_OPTIONS } from "../../utils/constants";
 import {
     IconAssistant,
@@ -27,6 +28,7 @@ const NAV_ICONS = {
 };
 
 export default function AppShell({ currentRoute, onNavigate, children }) {
+    const { user, isAdmin, logout } = useAuth();
     const {
         workspaces,
         activeWorkspace,
@@ -163,23 +165,49 @@ export default function AppShell({ currentRoute, onNavigate, children }) {
                             </button>
                         );
                     })}
+                    {isAdmin && (
+                        <button
+                            type="button"
+                            className={`nav-link ${currentRoute === "admin" ? "active" : ""}`}
+                            aria-current={currentRoute === "admin" ? "page" : undefined}
+                            onClick={() => handleNavClick("#/admin")}
+                        >
+                            <IconSettings size={18} />
+                            <span>Admin</span>
+                        </button>
+                    )}
                 </nav>
 
                 <div className="sidebar-footer">
                     <div className="sidebar-footer-card">
                         <div className="sidebar-footer-row">
-                            <span>Session mode</span>
-                            <span style={{ color: "#e2e8f0", fontWeight: 600 }}>Local</span>
+                            <span>Signed in</span>
+                            <span style={{ color: "#e2e8f0", fontWeight: 600 }}>
+                                {user?.global_role === "admin" ? "Admin" : "Member"}
+                            </span>
                         </div>
                         <div className="sidebar-footer-row">
-                            <span>Active workspace</span>
+                            <span className="truncate" style={{ color: "#e2e8f0", maxWidth: 185 }}>
+                                {user?.display_name || user?.email || "User"}
+                            </span>
+                        </div>
+                        <div className="sidebar-footer-row">
+                            <span>Workspace</span>
                             <span className="truncate" style={{ color: "#e2e8f0", maxWidth: 118 }}>
                                 {activeWorkspace?.name || activeWorkspaceId || "None"}
                             </span>
                         </div>
-                        <div style={{ marginTop: 4, fontSize: "0.6875rem", color: "#94a3b8" }}>
-                            No authentication configured
-                        </div>
+                        <button
+                            type="button"
+                            className="nav-link"
+                            style={{ marginTop: 8, padding: "6px 10px", justifyContent: "center", background: "rgba(255,255,255,0.08)" }}
+                            onClick={() => {
+                                setDrawerOpen(false);
+                                logout();
+                            }}
+                        >
+                            Sign Out
+                        </button>
                     </div>
                 </div>
             </aside>

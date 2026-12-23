@@ -192,13 +192,21 @@ class Phase22GenuineProcessRestartTests(unittest.TestCase):
             try:
                 health1 = _wait_for_server(base1)
                 expected_reg = (staging / "databases" / "registry.db").resolve()
-                self.assertEqual(Path(health1["registry_path"]).resolve(), expected_reg)
+                self.assertNotIn("registry_path", health1)
+                self.assertTrue(health1.get("registry_ready"))
                 self.assertTrue(expected_reg.exists())
 
+                reg_auth = httpx.post(
+                    f"{base1}/auth/register",
+                    json={"email": "ops@example.com", "password": "RstPass!9274", "display_name": "Ops"},
+                )
+                self.assertEqual(reg_auth.status_code, 201, reg_auth.text)
+                hdr1 = {"Authorization": f"Bearer {reg_auth.json()['access_token']}"}
+
                 # Create isolated workspaces + related tables in ws_rel
-                ws_a = httpx.post(f"{base1}/workspaces", json={"name": "Alpha", "workspace_id": "ws_alpha"}).json()["workspace"]
-                ws_b = httpx.post(f"{base1}/workspaces", json={"name": "Beta", "workspace_id": "ws_beta"}).json()["workspace"]
-                ws_rel = httpx.post(f"{base1}/workspaces", json={"name": "Related", "workspace_id": "ws_rel"}).json()["workspace"]
+                ws_a = httpx.post(f"{base1}/workspaces", json={"name": "Alpha", "workspace_id": "ws_alpha"}, headers=hdr1).json()["workspace"]
+                ws_b = httpx.post(f"{base1}/workspaces", json={"name": "Beta", "workspace_id": "ws_beta"}, headers=hdr1).json()["workspace"]
+                ws_rel = httpx.post(f"{base1}/workspaces", json={"name": "Related", "workspace_id": "ws_rel"}, headers=hdr1).json()["workspace"]
                 self.assertNotEqual(ws_a["database_path"], ws_b["database_path"])
 
                 csv_a = b"Student Name,Student Name,Department,Marks\nRavi,Ravi,CSE,85\nPriya,Priya,ECE,91\n"
@@ -206,6 +214,7 @@ class Phase22GenuineProcessRestartTests(unittest.TestCase):
                     f"{base1}/upload",
                     data={"workspace_id": "ws_alpha"},
                     files={"file": ("students.csv", csv_a, "text/csv")},
+                    headers=hdr1,
                 )
                 self.assertEqual(up_a.status_code, 200, up_a.text)
                 ds_a = up_a.json()
@@ -214,6 +223,7 @@ class Phase22GenuineProcessRestartTests(unittest.TestCase):
                     f"{base1}/upload",
                     data={"workspace_id": "ws_beta"},
                     files={"file": ("orders.csv", b"order_id,amount\n10,250\n", "text/csv")},
+                    headers=hdr1,
                 )
                 self.assertEqual(up_b.status_code, 200, up_b.text)
                 ds_b = up_b.json()
@@ -225,6 +235,7 @@ class Phase22GenuineProcessRestartTests(unittest.TestCase):
                         ("files", ("customers.csv", b"customer_id,city\n1,Guntur\n", "text/csv")),
                         ("files", ("purchases.csv", b"purchase_id,customer_id,total\n5,1,99\n", "text/csv")),
                     ],
+                    headers=hdr1,
                 )
                 self.assertEqual(up_rel.status_code, 200, up_rel.text)
                 pid1 = proc1.pid
@@ -241,13 +252,20 @@ class Phase22GenuineProcessRestartTests(unittest.TestCase):
                 health2 = _wait_for_server(base2)
                 pid2 = proc2.pid
                 self.assertNotEqual(pid1, pid2)
-                self.assertEqual(Path(health2["registry_path"]).resolve(), (staging / "databases" / "registry.db").resolve())
+                self.assertTrue(health2.get("registry_ready"))
+
+                login2 = httpx.post(
+                    f"{base2}/auth/login",
+                    json={"email": "ops@example.com", "password": "RstPass!9274"},
+                )
+                self.assertEqual(login2.status_code, 200, login2.text)
+                hdr2 = {"Authorization": f"Bearer {login2.json()['access_token']}"}
 
                 # Recover workspaces & datasets without re-uploading
-                ws_ids = {w["workspace_id"] for w in httpx.get(f"{base2}/workspaces").json()["workspaces"]}
+                ws_ids = {w["workspace_id"] for w in httpx.get(f"{base2}/workspaces", headers=hdr2).json()["workspaces"]}
                 self.assertTrue({"default", "ws_alpha", "ws_beta", "ws_rel"}.issubset(ws_ids))
 
-                rec_a = httpx.get(f"{base2}/datasets/{ds_a['dataset_id']}", params={"workspace_id": "ws_alpha"})
+                rec_a = httpx.get(f"{base2}/datasets/{ds_a['dataset_id']}", params={"workspace_id": "ws_alpha"}, headers=hdr2)
                 self.assertEqual(rec_a.status_code, 200)
                 rec_a_data = rec_a.json()["dataset"]
                 self.assertEqual(rec_a_data["table_name"], ds_a["table_name"])
@@ -255,24 +273,24 @@ class Phase22GenuineProcessRestartTests(unittest.TestCase):
                 self.assertTrue(len(rec_a_data["column_mapping"]) == 4)
 
                 # Profile & Schema recovery
-                prof_a = httpx.get(f"{base2}/datasets/{ds_a['dataset_id']}/profile", params={"workspace_id": "ws_alpha"})
+                prof_a = httpx.get(f"{base2}/datasets/{ds_a['dataset_id']}/profile", params={"workspace_id": "ws_alpha"}, headers=hdr2)
                 self.assertEqual(prof_a.status_code, 200)
-                schema_a = httpx.get(f"{base2}/schema", params={"workspace_id": "ws_alpha"}).json()
+                schema_a = httpx.get(f"{base2}/schema", params={"workspace_id": "ws_alpha"}, headers=hdr2).json()
                 self.assertEqual(schema_a["tables"], [ds_a["table_name"]])
 
-                schema_b = httpx.get(f"{base2}/schema", params={"workspace_id": "ws_beta"}).json()
+                schema_b = httpx.get(f"{base2}/schema", params={"workspace_id": "ws_beta"}, headers=hdr2).json()
                 self.assertEqual(schema_b["tables"], [ds_b["table_name"]])
 
-                schema_rel = httpx.get(f"{base2}/schema", params={"workspace_id": "ws_rel"}).json()
+                schema_rel = httpx.get(f"{base2}/schema", params={"workspace_id": "ws_rel"}, headers=hdr2).json()
                 self.assertEqual(sorted(schema_rel["tables"]), ["customers", "purchases"])
 
                 # Cross-workspace isolation across restart
                 self.assertEqual(
-                    httpx.get(f"{base2}/datasets/{ds_b['dataset_id']}", params={"workspace_id": "ws_alpha"}).status_code,
+                    httpx.get(f"{base2}/datasets/{ds_b['dataset_id']}", params={"workspace_id": "ws_alpha"}, headers=hdr2).status_code,
                     403,
                 )
                 self.assertEqual(
-                    httpx.get(f"{base2}/datasets/{ds_a['dataset_id']}", params={"workspace_id": "ws_beta"}).status_code,
+                    httpx.get(f"{base2}/datasets/{ds_a['dataset_id']}", params={"workspace_id": "ws_beta"}, headers=hdr2).status_code,
                     403,
                 )
 
@@ -307,9 +325,15 @@ class Phase22GenuineProcessRestartTests(unittest.TestCase):
                 health = _wait_for_server(base)
                 self.assertTrue(health["database_loaded"])
                 self.assertTrue(health["schema_loaded"])
-                schema = httpx.get(f"{base}/schema").json()
+                reg_auth = httpx.post(
+                    f"{base}/auth/register",
+                    json={"email": "legacy@example.com", "password": "LegPass!8361", "display_name": "Legacy Admin"},
+                )
+                self.assertEqual(reg_auth.status_code, 201, reg_auth.text)
+                hdr = {"Authorization": f"Bearer {reg_auth.json()['access_token']}"}
+                schema = httpx.get(f"{base}/schema", headers=hdr).json()
                 self.assertEqual(sorted(schema["tables"]), ["hospital", "hospital_data_1"])
-                ds_list = httpx.get(f"{base}/datasets").json()["datasets"]
+                ds_list = httpx.get(f"{base}/datasets", headers=hdr).json()["datasets"]
                 self.assertEqual(len(ds_list), 2)
                 after_sha = hashlib.sha256(staged_legacy.read_bytes()).hexdigest()
                 self.assertEqual(before_sha, after_sha)
@@ -336,9 +360,15 @@ class Phase22GenuineProcessRestartTests(unittest.TestCase):
                 health = _wait_for_server(base)
                 self.assertTrue(health["database_loaded"])
                 self.assertTrue(health["schema_loaded"])
-                schema = httpx.get(f"{base}/schema").json()
+                reg_auth = httpx.post(
+                    f"{base}/auth/register",
+                    json={"email": "legacy@example.com", "password": "LegPass!8361", "display_name": "Legacy Admin"},
+                )
+                self.assertEqual(reg_auth.status_code, 201, reg_auth.text)
+                hdr = {"Authorization": f"Bearer {reg_auth.json()['access_token']}"}
+                schema = httpx.get(f"{base}/schema", headers=hdr).json()
                 self.assertEqual(sorted(schema["tables"]), ["hospital", "hospital_data_1"])
-                ds_list = httpx.get(f"{base}/datasets").json()["datasets"]
+                ds_list = httpx.get(f"{base}/datasets", headers=hdr).json()["datasets"]
                 self.assertEqual(len(ds_list), 2)
                 after_sha = hashlib.sha256(staged_legacy.read_bytes()).hexdigest()
                 self.assertEqual(before_sha, after_sha)

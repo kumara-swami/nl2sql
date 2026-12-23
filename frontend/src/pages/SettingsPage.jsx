@@ -136,7 +136,7 @@ export default function SettingsPage() {
                     <div className="alert alert-info text-xs">
                         <IconInfo size={15} style={{ flexShrink: 0, marginTop: 1 }} />
                         <span>
-                            <strong>Identity & Security:</strong> Authentication and RBAC are not implemented in Phase 8. This UI operates directly against the local workspace backend with zero fabricated user accounts.
+                            <strong>Identity & Security:</strong> Backend authentication (scrypt password hashing, DB-backed opaque tokens, HttpOnly refresh cookies) and workspace-aware RBAC (Admin, Owner, Member) are enabled. Access tokens remain strictly in memory and are never stored in <code>localStorage</code>.
                         </span>
                     </div>
                 </section>

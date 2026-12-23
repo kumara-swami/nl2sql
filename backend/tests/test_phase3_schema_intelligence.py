@@ -509,6 +509,8 @@ class Phase3APIPersistenceAndIntegrationTests(unittest.TestCase):
         main.pending_relationship_confirmations.clear()
         main.confirmed_relationships.clear()
         self.client = TestClient(main.app)
+        from tests.auth_test_helper import make_admin_headers
+        make_admin_headers(self.client)
 
     def tearDown(self):
         self.client.close()
@@ -648,7 +650,15 @@ class Phase3APIPersistenceAndIntegrationTests(unittest.TestCase):
                     except Exception:
                         time.sleep(0.3)
 
-                rels1 = httpx.get(f"{base1}/workspaces/{ws_id}/relationships", timeout=10.0).json()
+                reg_auth = httpx.post(
+                    f"{base1}/auth/register",
+                    json={"email": "schema@example.com", "password": "SchPass!4912", "display_name": "Schema Admin"},
+                    timeout=10.0,
+                )
+                self.assertEqual(reg_auth.status_code, 201, reg_auth.text)
+                hdr1 = {"Authorization": f"Bearer {reg_auth.json()['access_token']}"}
+
+                rels1 = httpx.get(f"{base1}/workspaces/{ws_id}/relationships", headers=hdr1, timeout=10.0).json()
                 self.assertEqual(len(rels1["declared"]), 3)
                 # Confirm inferred feedback -> customers relationship
                 fb_rel = next(
@@ -658,6 +668,7 @@ class Phase3APIPersistenceAndIntegrationTests(unittest.TestCase):
                 self.assertIsNotNone(fb_rel)
                 c_resp = httpx.post(
                     f"{base1}/workspaces/{ws_id}/relationships/{fb_rel['relationship_id']}/confirm",
+                    headers=hdr1,
                     timeout=10.0,
                 )
                 self.assertEqual(c_resp.status_code, 200)
@@ -689,7 +700,15 @@ class Phase3APIPersistenceAndIntegrationTests(unittest.TestCase):
                     except Exception:
                         time.sleep(0.3)
 
-                rels2 = httpx.get(f"{base2}/workspaces/{ws_id}/relationships", timeout=10.0).json()
+                login2 = httpx.post(
+                    f"{base2}/auth/login",
+                    json={"email": "schema@example.com", "password": "SchPass!4912"},
+                    timeout=10.0,
+                )
+                self.assertEqual(login2.status_code, 200, login2.text)
+                hdr2 = {"Authorization": f"Bearer {login2.json()['access_token']}"}
+
+                rels2 = httpx.get(f"{base2}/workspaces/{ws_id}/relationships", headers=hdr2, timeout=10.0).json()
                 confirmed_ids = {r["relationship_id"] for r in rels2["confirmed"]}
                 self.assertIn(fb_rel["relationship_id"], confirmed_ids)
                 self.assertEqual(len(rels2["declared"]), 3)

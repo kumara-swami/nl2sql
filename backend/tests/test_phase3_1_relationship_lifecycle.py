@@ -72,8 +72,8 @@ def _spawn_uvicorn(staging_dir: Path, port: int) -> subprocess.Popen:
         ],
         cwd=str(BACKEND_DIR),
         env=env,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
         text=True,
     )
 
@@ -121,6 +121,8 @@ class Phase31RelationshipLifecycleTests(unittest.TestCase):
         main.pending_relationship_confirmations.clear()
         main.confirmed_relationships.clear()
         self.client = TestClient(main.app)
+        from tests.auth_test_helper import make_admin_headers
+        make_admin_headers(self.client)
 
     def tearDown(self):
         self.client.close()
@@ -401,9 +403,16 @@ class Phase31GenuineUvicornProcessTests(unittest.TestCase):
             pid1 = proc1.pid
             try:
                 _wait_for_server(url1)
+                reg_auth = httpx.post(
+                    f"{url1}/auth/register",
+                    json={"email": "rel@example.com", "password": "RelPass!5832", "display_name": "Rel Admin"},
+                    timeout=15.0,
+                )
+                self.assertEqual(reg_auth.status_code, 201, reg_auth.text)
+                hdr1 = {"Authorization": f"Bearer {reg_auth.json()['access_token']}"}
 
                 # Workspace 1: related pairs WITHOUT declared FKs (clients<->orders confirmed, regions<->orders rejected)
-                r = httpx.post(f"{url1}/workspaces", json={"name": "Lifecycle Basic", "workspace_id": ws_basic}, timeout=15.0)
+                r = httpx.post(f"{url1}/workspaces", json={"name": "Lifecycle Basic", "workspace_id": ws_basic}, headers=hdr1, timeout=15.0)
                 self.assertEqual(r.status_code, 200)
                 up_basic = httpx.post(
                     f"{url1}/upload-multiple",
@@ -413,11 +422,12 @@ class Phase31GenuineUvicornProcessTests(unittest.TestCase):
                         ("files", ("orders.csv", b"order_id,client_id,region_code,total\n10,1,100,500\n11,2,200,300\n12,3,100,450\n", "text/csv")),
                         ("files", ("regions.csv", b"region_code,region_name\n100,South\n200,North\n300,East\n", "text/csv")),
                     ],
+                    headers=hdr1,
                     timeout=30.0,
                 )
                 self.assertEqual(up_basic.status_code, 200)
 
-                rel_resp = httpx.get(f"{url1}/workspaces/{ws_basic}/relationships", timeout=15.0).json()
+                rel_resp = httpx.get(f"{url1}/workspaces/{ws_basic}/relationships", headers=hdr1, timeout=15.0).json()
                 suggested = rel_resp["suggested"]
                 self.assertGreaterEqual(len(suggested), 2)
 
@@ -434,16 +444,16 @@ class Phase31GenuineUvicornProcessTests(unittest.TestCase):
                 saved_meta[saved_ids["confirm_id"]] = confirm_cand
                 saved_meta[saved_ids["reject_id"]] = reject_cand
 
-                c_resp = httpx.post(f"{url1}/workspaces/{ws_basic}/relationships/{saved_ids['confirm_id']}/confirm", timeout=15.0)
+                c_resp = httpx.post(f"{url1}/workspaces/{ws_basic}/relationships/{saved_ids['confirm_id']}/confirm", headers=hdr1, timeout=15.0)
                 self.assertEqual(c_resp.status_code, 200)
                 self.assertEqual(c_resp.json()["relationship"]["status"], "confirmed")
 
-                rj_resp = httpx.post(f"{url1}/workspaces/{ws_basic}/relationships/{saved_ids['reject_id']}/reject", timeout=15.0)
+                rj_resp = httpx.post(f"{url1}/workspaces/{ws_basic}/relationships/{saved_ids['reject_id']}/reject", headers=hdr1, timeout=15.0)
                 self.assertEqual(rj_resp.status_code, 200)
                 self.assertEqual(rj_resp.json()["relationship"]["status"], "rejected")
 
                 # Workspace 2: 4-table chain customers -> orders -> order_items -> products (NO declared FKs)
-                r2 = httpx.post(f"{url1}/workspaces", json={"name": "MultiHop Chain", "workspace_id": ws_chain}, timeout=15.0)
+                r2 = httpx.post(f"{url1}/workspaces", json={"name": "MultiHop Chain", "workspace_id": ws_chain}, headers=hdr1, timeout=15.0)
                 self.assertEqual(r2.status_code, 200)
                 up_chain = httpx.post(
                     f"{url1}/upload-multiple",
@@ -454,11 +464,12 @@ class Phase31GenuineUvicornProcessTests(unittest.TestCase):
                         ("files", ("order_items.csv", b"item_id,order_id,product_id,qty\n100,10,501,1\n101,11,502,2\n102,12,503,1\n", "text/csv")),
                         ("files", ("products.csv", b"product_id,product_name,price\n501,Laptop,75000\n502,Mouse,1200\n503,Keyboard,2500\n", "text/csv")),
                     ],
+                    headers=hdr1,
                     timeout=30.0,
                 )
                 self.assertEqual(up_chain.status_code, 200)
 
-                chain_rels = httpx.get(f"{url1}/workspaces/{ws_chain}/relationships", timeout=15.0).json()["suggested"]
+                chain_rels = httpx.get(f"{url1}/workspaces/{ws_chain}/relationships", headers=hdr1, timeout=15.0).json()["suggested"]
                 target_pairs = [
                     {"customers", "orders"},
                     {"orders", "order_items"},
@@ -470,7 +481,7 @@ class Phase31GenuineUvicornProcessTests(unittest.TestCase):
                         if {c["source_table"], c["target_table"]} == pair
                     )
                     chain_rel_ids.append(cand["relationship_id"])
-                    cr = httpx.post(f"{url1}/workspaces/{ws_chain}/relationships/{cand['relationship_id']}/confirm", timeout=15.0)
+                    cr = httpx.post(f"{url1}/workspaces/{ws_chain}/relationships/{cand['relationship_id']}/confirm", headers=hdr1, timeout=15.0)
                     self.assertEqual(cr.status_code, 200)
             finally:
                 _stop_uvicorn(proc1)
@@ -484,16 +495,23 @@ class Phase31GenuineUvicornProcessTests(unittest.TestCase):
             self.assertNotEqual(pid1, pid2)
             try:
                 _wait_for_server(url2)
+                login2 = httpx.post(
+                    f"{url2}/auth/login",
+                    json={"email": "rel@example.com", "password": "RelPass!5832"},
+                    timeout=15.0,
+                )
+                self.assertEqual(login2.status_code, 200, login2.text)
+                hdr2 = {"Authorization": f"Bearer {login2.json()['access_token']}"}
 
-                ws_list = httpx.get(f"{url2}/workspaces", timeout=15.0).json()
+                ws_list = httpx.get(f"{url2}/workspaces", headers=hdr2, timeout=15.0).json()
                 ws_ids = {w["workspace_id"] for w in ws_list["workspaces"]}
                 self.assertIn(ws_basic, ws_ids)
                 self.assertIn(ws_chain, ws_ids)
 
-                ds_basic = httpx.get(f"{url2}/datasets", params={"workspace_id": ws_basic}, timeout=15.0).json()
+                ds_basic = httpx.get(f"{url2}/datasets", params={"workspace_id": ws_basic}, headers=hdr2, timeout=15.0).json()
                 self.assertEqual({d["table_name"] for d in ds_basic["datasets"]}, {"clients", "orders", "regions"})
 
-                after_basic = httpx.get(f"{url2}/workspaces/{ws_basic}/relationships", timeout=15.0).json()
+                after_basic = httpx.get(f"{url2}/workspaces/{ws_basic}/relationships", headers=hdr2, timeout=15.0).json()
                 confirmed_ids = {r["relationship_id"] for r in after_basic["confirmed"]}
                 rejected_ids = {r["relationship_id"] for r in after_basic["rejected"]}
                 approved_graph_ids = {e["relationship_id"] for e in after_basic["graph"]["approved_edges"]}
@@ -512,6 +530,7 @@ class Phase31GenuineUvicornProcessTests(unittest.TestCase):
                 q_rej = httpx.post(
                     f"{url2}/query",
                     json={"query": "Show region_name and total across regions and orders", "workspace_id": ws_basic},
+                    headers=hdr2,
                     timeout=30.0,
                 ).json()
                 self.assertFalse(q_rej["success"])
@@ -519,7 +538,7 @@ class Phase31GenuineUvicornProcessTests(unittest.TestCase):
                 self.assertEqual(q_rej["clarification_type"], "disconnected_tables")
 
                 # Chain workspace graph recovered cleanly
-                after_chain = httpx.get(f"{url2}/workspaces/{ws_chain}/relationships", timeout=15.0).json()
+                after_chain = httpx.get(f"{url2}/workspaces/{ws_chain}/relationships", headers=hdr2, timeout=15.0).json()
                 self.assertEqual(after_chain["graph"]["approved_count"], 3)
                 self.assertEqual({r["relationship_id"] for r in after_chain["confirmed"]}, set(chain_rel_ids))
             finally:

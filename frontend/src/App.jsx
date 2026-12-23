@@ -2,6 +2,8 @@ import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import AppShell from "./components/layout/AppShell";
 import LoadingState from "./components/ui/LoadingState";
 import { AppProvider, useApp } from "./context/AppContext";
+import { AuthProvider, useAuth } from "./context/AuthContext";
+import AuthPage from "./pages/AuthPage";
 import DashboardPage from "./pages/DashboardPage";
 
 const WorkspacesPage = lazy(() => import("./pages/WorkspacesPage"));
@@ -11,6 +13,7 @@ const SchemaManagerPage = lazy(() => import("./pages/SchemaManagerPage"));
 const SQLAssistantPage = lazy(() => import("./pages/SQLAssistantPage"));
 const QueryHistoryPage = lazy(() => import("./pages/QueryHistoryPage"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
+const AdminPage = lazy(() => import("./pages/AdminPage"));
 
 function parseHashRoute(rawHash) {
     const cleaned = (rawHash || "#/").replace(/^#/, "") || "/";
@@ -48,6 +51,9 @@ function parseHashRoute(rawHash) {
     if (path === "/settings") {
         return { route: "settings", datasetId: null, queryParams };
     }
+    if (path === "/admin") {
+        return { route: "admin", datasetId: null, queryParams };
+    }
     return { route: "dashboard", datasetId: null, queryParams };
 }
 
@@ -74,10 +80,45 @@ function RoutedPages({ route, datasetId, queryParams, onNavigate }) {
             return <QueryHistoryPage onNavigate={onNavigate} />;
         case "settings":
             return <SettingsPage onNavigate={onNavigate} />;
+        case "admin":
+            return <AdminPage onNavigate={onNavigate} />;
         case "dashboard":
         default:
             return <DashboardPage onNavigate={onNavigate} />;
     }
+}
+
+function AuthenticatedShell({ route, datasetId, queryParams, onNavigate }) {
+    const { user, isAuthenticated, authLoading } = useAuth();
+
+    if (authLoading) {
+        return (
+            <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
+                <div className="card" style={{ width: "100%", maxWidth: 420 }}>
+                    <LoadingState label="Checking session…" rows={3} />
+                </div>
+            </div>
+        );
+    }
+
+    if (!isAuthenticated) {
+        return <AuthPage />;
+    }
+
+    return (
+        <AppProvider key={user.user_id}>
+            <AppShell currentRoute={route} onNavigate={onNavigate}>
+                <Suspense fallback={<div className="card"><LoadingState label="Loading view…" rows={4} /></div>}>
+                    <RoutedPages
+                        route={route}
+                        datasetId={datasetId}
+                        queryParams={queryParams}
+                        onNavigate={onNavigate}
+                    />
+                </Suspense>
+            </AppShell>
+        </AppProvider>
+    );
 }
 
 function App() {
@@ -101,18 +142,14 @@ function App() {
     const { route, datasetId, queryParams } = parseHashRoute(hash);
 
     return (
-        <AppProvider>
-            <AppShell currentRoute={route} onNavigate={navigate}>
-                <Suspense fallback={<div className="card"><LoadingState label="Loading view…" rows={4} /></div>}>
-                    <RoutedPages
-                        route={route}
-                        datasetId={datasetId}
-                        queryParams={queryParams}
-                        onNavigate={navigate}
-                    />
-                </Suspense>
-            </AppShell>
-        </AppProvider>
+        <AuthProvider>
+            <AuthenticatedShell
+                route={route}
+                datasetId={datasetId}
+                queryParams={queryParams}
+                onNavigate={navigate}
+            />
+        </AuthProvider>
     );
 }
 

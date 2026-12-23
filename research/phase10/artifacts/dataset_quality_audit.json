@@ -1,0 +1,412 @@
+{
+  "dataset_path": "C:\\Users\\anits-csm\\Desktop\\nl2sql\\backend\\evaluation\\datasets\\english_telugu_nl2sql.jsonl",
+  "dataset_sha256": "9f643164e039250f784a00e8e2502205b9177e5d674f5e8096ff0676736a0472",
+  "total_records": 400,
+  "unique_ids": 400,
+  "duplicate_ids": [],
+  "language_counts": {
+    "en": 100,
+    "mixed": 100,
+    "te": 100,
+    "transliterated_te": 100
+  },
+  "category_counts": {
+    "between_range": 16,
+    "conversational_followup": 20,
+    "count_city": 24,
+    "distinct_values": 16,
+    "filter_city": 24,
+    "filter_numeric": 64,
+    "grouped_avg": 12,
+    "grouped_count": 32,
+    "grouped_max": 8,
+    "grouped_min": 4,
+    "grouped_sum": 8,
+    "having_filter": 24,
+    "multi_table_join": 20,
+    "null_check": 16,
+    "or_filter": 16,
+    "ranking_top_n": 48,
+    "sort_asc": 24,
+    "sort_desc": 24
+  },
+  "schema_counts": {
+    "conversational": 20,
+    "customers": 24,
+    "ecommerce": 68,
+    "employees": 56,
+    "patients": 8,
+    "products": 24,
+    "regional_sales": 56,
+    "students": 144
+  },
+  "validation_status_counts": {
+    "unvalidated": 400
+  },
+  "sql_feature_counts": {
+    "has_agg": 120,
+    "has_group_by": 88,
+    "has_having": 24,
+    "has_join": 20,
+    "has_limit": 48,
+    "has_order_by": 96
+  },
+  "split_integrity": {
+    "leakage_free": true,
+    "leaked_intents": [],
+    "record_counts": {
+      "dev": 208,
+      "test": 192
+    },
+    "intent_counts": {
+      "dev": 52,
+      "test": 48
+    },
+    "total_intents": 100
+  },
+  "exact_duplicate_questions": [
+    {
+      "count": 4,
+      "ids": [
+        "intent_030_en",
+        "intent_032_en",
+        "intent_034_en",
+        "intent_036_en"
+      ],
+      "sample": "how many records for each department in employees?"
+    },
+    {
+      "count": 4,
+      "ids": [
+        "intent_030_te",
+        "intent_032_te",
+        "intent_034_te",
+        "intent_036_te"
+      ],
+      "sample": "ఉద్యోగులు లో ప్రతి విభాగానికి ఎన్ని ఉన్నాయి?"
+    },
+    {
+      "count": 4,
+      "ids": [
+        "intent_030_mixed",
+        "intent_032_mixed",
+        "intent_034_mixed",
+        "intent_036_mixed"
+      ],
+      "sample": "employees లో ప్రతి department కి ఎన్ని records ఉన్నాయి?"
+    },
+    {
+      "count": 4,
+      "ids": [
+        "intent_030_transliterated_te",
+        "intent_032_transliterated_te",
+        "intent_034_transliterated_te",
+        "intent_036_transliterated_te"
+      ],
+      "sample": "employees lo prathi vibhagam ki enni unnayi?"
+    },
+    {
+      "count": 2,
+      "ids": [
+        "intent_038_en",
+        "intent_040_en"
+      ],
+      "sample": "how many records for each department in students?"
+    },
+    {
+      "count": 2,
+      "ids": [
+        "intent_038_te",
+        "intent_040_te"
+      ],
+      "sample": "విద్యార్థులు లో ప్రతి విభాగానికి ఎన్ని ఉన్నాయి?"
+    },
+    {
+      "count": 2,
+      "ids": [
+        "intent_038_mixed",
+        "intent_040_mixed"
+      ],
+      "sample": "students లో ప్రతి department కి ఎన్ని records ఉన్నాయి?"
+    },
+    {
+      "count": 2,
+      "ids": [
+        "intent_038_transliterated_te",
+        "intent_040_transliterated_te"
+      ],
+      "sample": "vidyarthulu lo prathi vibhagam ki enni unnayi?"
+    },
+    {
+      "count": 2,
+      "ids": [
+        "intent_042_en",
+        "intent_044_en"
+      ],
+      "sample": "how many records for each region in regional_sales?"
+    },
+    {
+      "count": 2,
+      "ids": [
+        "intent_042_te",
+        "intent_044_te"
+      ],
+      "sample": "ప్రాంతాలు లో ప్రతి ప్రాంతానికి ఎన్ని ఉన్నాయి?"
+    },
+    {
+      "count": 2,
+      "ids": [
+        "intent_042_mixed",
+        "intent_044_mixed"
+      ],
+      "sample": "regional_sales లో ప్రతి region కి ఎన్ని records ఉన్నాయి?"
+    },
+    {
+      "count": 2,
+      "ids": [
+        "intent_042_transliterated_te",
+        "intent_044_transliterated_te"
+      ],
+      "sample": "regional_sales lo prathi prantham ki enni unnayi?"
+    }
+  ],
+  "near_duplicate_en_pairs_count": 0,
+  "near_duplicate_en_pairs_sample": [],
+  "incomplete_intents": [],
+  "sql_divergent_intents": [],
+  "split_divergent_intents": [],
+  "issue_count": 36,
+  "issues_by_type": {
+    "schema_table_mismatch": 8,
+    "language_tag_mismatch": 1,
+    "invalid_sql": 12,
+    "duplicate_question": 12,
+    "missing_expected_results": 1,
+    "missing_ambiguity_metadata": 1,
+    "missing_conversation_ref": 1
+  },
+  "issues_by_severity": {
+    "high": 8,
+    "medium": 15,
+    "critical": 12,
+    "low": 1
+  },
+  "issues": [
+    {
+      "id": "intent_096_en",
+      "type": "schema_table_mismatch",
+      "severity": "high",
+      "detail": "SQL references ['previous_scope'] not in schema 'conversational' (['customers', 'students'])."
+    },
+    {
+      "id": "intent_096_te",
+      "type": "schema_table_mismatch",
+      "severity": "high",
+      "detail": "SQL references ['previous_scope'] not in schema 'conversational' (['customers', 'students'])."
+    },
+    {
+      "id": "intent_096_mixed",
+      "type": "language_tag_mismatch",
+      "severity": "medium",
+      "detail": "Tagged 'mixed' but has_telugu=True, has_latin=False."
+    },
+    {
+      "id": "intent_096_mixed",
+      "type": "schema_table_mismatch",
+      "severity": "high",
+      "detail": "SQL references ['previous_scope'] not in schema 'conversational' (['customers', 'students'])."
+    },
+    {
+      "id": "intent_096_transliterated_te",
+      "type": "schema_table_mismatch",
+      "severity": "high",
+      "detail": "SQL references ['previous_scope'] not in schema 'conversational' (['customers', 'students'])."
+    },
+    {
+      "id": "intent_097_en",
+      "type": "schema_table_mismatch",
+      "severity": "high",
+      "detail": "SQL references ['previous_scope'] not in schema 'conversational' (['customers', 'students'])."
+    },
+    {
+      "id": "intent_097_te",
+      "type": "schema_table_mismatch",
+      "severity": "high",
+      "detail": "SQL references ['previous_scope'] not in schema 'conversational' (['customers', 'students'])."
+    },
+    {
+      "id": "intent_097_mixed",
+      "type": "schema_table_mismatch",
+      "severity": "high",
+      "detail": "SQL references ['previous_scope'] not in schema 'conversational' (['customers', 'students'])."
+    },
+    {
+      "id": "intent_097_transliterated_te",
+      "type": "schema_table_mismatch",
+      "severity": "high",
+      "detail": "SQL references ['previous_scope'] not in schema 'conversational' (['customers', 'students'])."
+    },
+    {
+      "id": "intent_098_en",
+      "type": "invalid_sql",
+      "severity": "critical",
+      "detail": "SQL parse failed: Invalid expression / Unexpected token. Line 1, Col: 8.\n  \u001b[4mORDER BY\u001b[0m metric DESC"
+    },
+    {
+      "id": "intent_098_te",
+      "type": "invalid_sql",
+      "severity": "critical",
+      "detail": "SQL parse failed: Invalid expression / Unexpected token. Line 1, Col: 8.\n  \u001b[4mORDER BY\u001b[0m metric DESC"
+    },
+    {
+      "id": "intent_098_mixed",
+      "type": "invalid_sql",
+      "severity": "critical",
+      "detail": "SQL parse failed: Invalid expression / Unexpected token. Line 1, Col: 8.\n  \u001b[4mORDER BY\u001b[0m metric DESC"
+    },
+    {
+      "id": "intent_098_transliterated_te",
+      "type": "invalid_sql",
+      "severity": "critical",
+      "detail": "SQL parse failed: Invalid expression / Unexpected token. Line 1, Col: 8.\n  \u001b[4mORDER BY\u001b[0m metric DESC"
+    },
+    {
+      "id": "intent_099_en",
+      "type": "invalid_sql",
+      "severity": "critical",
+      "detail": "SQL parse failed: Invalid expression / Unexpected token. Line 1, Col: 5.\n  \u001b[4mWHERE\u001b[0m city = 'Hyderabad'"
+    },
+    {
+      "id": "intent_099_te",
+      "type": "invalid_sql",
+      "severity": "critical",
+      "detail": "SQL parse failed: Invalid expression / Unexpected token. Line 1, Col: 5.\n  \u001b[4mWHERE\u001b[0m city = 'Hyderabad'"
+    },
+    {
+      "id": "intent_099_mixed",
+      "type": "invalid_sql",
+      "severity": "critical",
+      "detail": "SQL parse failed: Invalid expression / Unexpected token. Line 1, Col: 5.\n  \u001b[4mWHERE\u001b[0m city = 'Hyderabad'"
+    },
+    {
+      "id": "intent_099_transliterated_te",
+      "type": "invalid_sql",
+      "severity": "critical",
+      "detail": "SQL parse failed: Invalid expression / Unexpected token. Line 1, Col: 5.\n  \u001b[4mWHERE\u001b[0m city = 'Hyderabad'"
+    },
+    {
+      "id": "intent_100_en",
+      "type": "invalid_sql",
+      "severity": "critical",
+      "detail": "SQL parse failed: Invalid expression / Unexpected token. Line 1, Col: 19.\n  REMOVE FILTER \u001b[4mmarks\u001b[0m"
+    },
+    {
+      "id": "intent_100_te",
+      "type": "invalid_sql",
+      "severity": "critical",
+      "detail": "SQL parse failed: Invalid expression / Unexpected token. Line 1, Col: 19.\n  REMOVE FILTER \u001b[4mmarks\u001b[0m"
+    },
+    {
+      "id": "intent_100_mixed",
+      "type": "invalid_sql",
+      "severity": "critical",
+      "detail": "SQL parse failed: Invalid expression / Unexpected token. Line 1, Col: 19.\n  REMOVE FILTER \u001b[4mmarks\u001b[0m"
+    },
+    {
+      "id": "intent_100_transliterated_te",
+      "type": "invalid_sql",
+      "severity": "critical",
+      "detail": "SQL parse failed: Invalid expression / Unexpected token. Line 1, Col: 19.\n  REMOVE FILTER \u001b[4mmarks\u001b[0m"
+    },
+    {
+      "id": "intent_030_en,intent_032_en,intent_034_en,intent_036_en",
+      "type": "duplicate_question",
+      "severity": "medium",
+      "detail": "Identical question shared by 4 records."
+    },
+    {
+      "id": "intent_030_te,intent_032_te,intent_034_te,intent_036_te",
+      "type": "duplicate_question",
+      "severity": "medium",
+      "detail": "Identical question shared by 4 records."
+    },
+    {
+      "id": "intent_030_mixed,intent_032_mixed,intent_034_mixed,intent_036_mixed",
+      "type": "duplicate_question",
+      "severity": "medium",
+      "detail": "Identical question shared by 4 records."
+    },
+    {
+      "id": "intent_030_transliterated_te,intent_032_transliterated_te,intent_034_transliterated_te,intent_036_transliterated_te",
+      "type": "duplicate_question",
+      "severity": "medium",
+      "detail": "Identical question shared by 4 records."
+    },
+    {
+      "id": "intent_038_en,intent_040_en",
+      "type": "duplicate_question",
+      "severity": "medium",
+      "detail": "Identical question shared by 2 records."
+    },
+    {
+      "id": "intent_038_te,intent_040_te",
+      "type": "duplicate_question",
+      "severity": "medium",
+      "detail": "Identical question shared by 2 records."
+    },
+    {
+      "id": "intent_038_mixed,intent_040_mixed",
+      "type": "duplicate_question",
+      "severity": "medium",
+      "detail": "Identical question shared by 2 records."
+    },
+    {
+      "id": "intent_038_transliterated_te,intent_040_transliterated_te",
+      "type": "duplicate_question",
+      "severity": "medium",
+      "detail": "Identical question shared by 2 records."
+    },
+    {
+      "id": "intent_042_en,intent_044_en",
+      "type": "duplicate_question",
+      "severity": "medium",
+      "detail": "Identical question shared by 2 records."
+    },
+    {
+      "id": "intent_042_te,intent_044_te",
+      "type": "duplicate_question",
+      "severity": "medium",
+      "detail": "Identical question shared by 2 records."
+    },
+    {
+      "id": "intent_042_mixed,intent_044_mixed",
+      "type": "duplicate_question",
+      "severity": "medium",
+      "detail": "Identical question shared by 2 records."
+    },
+    {
+      "id": "intent_042_transliterated_te,intent_044_transliterated_te",
+      "type": "duplicate_question",
+      "severity": "medium",
+      "detail": "Identical question shared by 2 records."
+    },
+    {
+      "id": "DATASET_WIDE",
+      "type": "missing_expected_results",
+      "severity": "medium",
+      "detail": "400/400 records lack pre-computed expected_rows/expected_result."
+    },
+    {
+      "id": "DATASET_WIDE",
+      "type": "missing_ambiguity_metadata",
+      "severity": "low",
+      "detail": "400/400 records lack ambiguity/clarification annotation."
+    },
+    {
+      "id": "DATASET_WIDE",
+      "type": "missing_conversation_ref",
+      "severity": "medium",
+      "detail": "20 conversational_followup records lack explicit conversation_id / prior turn reference."
+    }
+  ]
+}

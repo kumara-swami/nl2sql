@@ -407,6 +407,8 @@ class Phase41SemanticRankingAndFakeLLMPipelineTests(unittest.TestCase):
                 ])
 
                 with TestClient(main.app) as client:
+                    from tests.auth_test_helper import make_admin_headers
+                    make_admin_headers(client)
                     r_q2 = client.post("/query", json={"query": "Show customers from Vizag or Hyderabad who have spent more than 5000.", "workspace_id": "ws_p41_fake"}).json()
                     self.assertTrue(r_q2["success"], r_q2)
                     self.assertEqual([r["customer_name"] for r in r_q2["result"]["rows"]], ["Ravi", "Priya"])

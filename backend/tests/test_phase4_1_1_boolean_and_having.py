@@ -316,6 +316,8 @@ class Phase411EndToEndAndMetricIntegrityTests(unittest.TestCase):
                 ])
 
                 with TestClient(main.app) as client:
+                    from tests.auth_test_helper import make_admin_headers
+                    make_admin_headers(client)
                     r_q2 = client.post("/query", json={
                         "query": "Show customers from Vizag or Hyderabad who have spent more than 5000.",
                         "workspace_id": "ws_p411_fake",

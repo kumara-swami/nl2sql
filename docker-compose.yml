@@ -1,0 +1,74 @@
+# Provider-neutral reference stack for staging / self-hosted deployment.
+# NOTE: Ollama port 11434 is intentionally NOT published to the host/internet.
+#       Provide real credentials only via an untracked .env file or secret manager.
+#       Do NOT deploy publicly without TLS termination (reverse proxy / ingress).
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - ollama_models:/root/.ollama
+    networks:
+      - model_internal
+    # Note: Pull qwen2.5:1.5b once after start:
+    #   docker compose exec ollama ollama pull qwen2.5:1.5b
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: ${APP_ENV:-staging}
+      NL_TO_SQL_DATA_DIR: /data
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:1.5b}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:8080}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - nl2sql_data:/data
+    depends_on:
+      - ollama
+    networks:
+      - app_internal
+      - model_internal
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://127.0.0.1:8000}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      - backend
+    networks:
+      - app_internal
+
+volumes:
+  nl2sql_data:
+  ollama_models:
+
+networks:
+  app_internal:
+    driver: bridge
+  model_internal:
+    driver: bridge
+    internal: true

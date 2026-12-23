@@ -112,6 +112,8 @@ class Phase6TempTestBase(unittest.TestCase):
             m.clear_history()
 
         self.client = TestClient(main.app)
+        from tests.auth_test_helper import make_admin_headers
+        make_admin_headers(self.client)
 
     def tearDown(self):
         self.client.close()
@@ -685,10 +687,15 @@ class GroupJRegressionAndGenuineRestartTests(Phase6TempTestBase):
             try:
                 base1 = f"http://127.0.0.1:{port1}"
                 _wait_for_server(base1, proc1)
-                s, ws_res = _http_json("POST", f"{base1}/workspaces", {"name": "RestartWS", "workspace_id": "ws_rst"})
-                self.assertEqual(s, 200)
-                s, conv_res = _http_json("POST", f"{base1}/workspaces/ws_rst/conversations", {"title": "Restart Conv"})
-                self.assertEqual(s, 200)
+                import httpx
+                reg_auth = httpx.post(f"{base1}/auth/register", json={"email": "conv@example.com", "password": "CnvPass!7412", "display_name": "Conv Admin"}, timeout=15.0)
+                self.assertEqual(reg_auth.status_code, 201, reg_auth.text)
+                hdr1 = {"Authorization": f"Bearer {reg_auth.json()['access_token']}"}
+                ws_r = httpx.post(f"{base1}/workspaces", json={"name": "RestartWS", "workspace_id": "ws_rst"}, headers=hdr1, timeout=15.0)
+                self.assertEqual(ws_r.status_code, 200)
+                conv_r = httpx.post(f"{base1}/workspaces/ws_rst/conversations", json={"title": "Restart Conv"}, headers=hdr1, timeout=15.0)
+                self.assertEqual(conv_r.status_code, 200)
+                conv_res = conv_r.json()
                 rcid = conv_res["conversation"]["conversation_id"]
 
                 # Populate database & state via DatasetRegistry / File upload cleanly
@@ -746,11 +753,17 @@ class GroupJRegressionAndGenuineRestartTests(Phase6TempTestBase):
             try:
                 base2 = f"http://127.0.0.1:{port2}"
                 _wait_for_server(base2, proc2)
-                s_get, rec_conv = _http_json("GET", f"{base2}/workspaces/ws_rst/conversations/{rcid}")
-                self.assertEqual(s_get, 200)
+                import httpx
+                login2 = httpx.post(f"{base2}/auth/login", json={"email": "conv@example.com", "password": "CnvPass!7412"}, timeout=15.0)
+                self.assertEqual(login2.status_code, 200, login2.text)
+                hdr2 = {"Authorization": f"Bearer {login2.json()['access_token']}"}
+                r_get = httpx.get(f"{base2}/workspaces/ws_rst/conversations/{rcid}", headers=hdr2, timeout=15.0)
+                self.assertEqual(r_get.status_code, 200)
+                rec_conv = r_get.json()
                 self.assertEqual(len(rec_conv["conversation"]["messages"]), 2)
-                s_st, rec_st = _http_json("GET", f"{base2}/workspaces/ws_rst/conversations/{rcid}/state")
-                self.assertEqual(s_st, 200)
+                r_st = httpx.get(f"{base2}/workspaces/ws_rst/conversations/{rcid}/state", headers=hdr2, timeout=15.0)
+                self.assertEqual(r_st.status_code, 200)
+                rec_st = r_st.json()
                 self.assertEqual(
                     rec_st["state"]["last_successful_sql"],
                     "SELECT * FROM customers WHERE city = 'Vizag'",

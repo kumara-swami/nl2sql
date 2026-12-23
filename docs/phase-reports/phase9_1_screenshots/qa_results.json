@@ -1,0 +1,114 @@
+{
+  "unauth_redirects": {
+    "#/workspaces": true,
+    "#/datasets": true,
+    "#/assistant": true,
+    "#/admin": true
+  },
+  "overflow_checks": [
+    {
+      "view": "login",
+      "viewport": "1440x900",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "view": "login",
+      "viewport": "1024x768",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false
+    },
+    {
+      "view": "login",
+      "viewport": "768x1024",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false
+    },
+    {
+      "view": "login",
+      "viewport": "390x844",
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false
+    },
+    {
+      "view": "login",
+      "viewport": "360x800",
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflow": false
+    },
+    {
+      "view": "admin_users",
+      "viewport": "1440x900",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "view": "admin_users",
+      "viewport": "1024x768",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false
+    },
+    {
+      "view": "admin_users",
+      "viewport": "768x1024",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false
+    },
+    {
+      "view": "admin_users",
+      "viewport": "390x844",
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false
+    },
+    {
+      "view": "admin_users",
+      "viewport": "360x800",
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflow": false
+    }
+  ],
+  "screenshots": [
+    "login_desktop_1440x900.png",
+    "login_laptop_1024x768.png",
+    "login_tablet_768x1024.png",
+    "login_mobile_390x844.png",
+    "login_small_mobile_360x800.png",
+    "login_error_desktop_1440x900.png",
+    "register_desktop_1440x900.png",
+    "admin_users_desktop_1440x900.png",
+    "admin_users_tablet_768x1024.png",
+    "admin_users_mobile_390x844.png",
+    "admin_users_small_mobile_360x800.png",
+    "admin_audit_desktop_1440x900.png",
+    "member_admin_denied_desktop_1440x900.png"
+  ],
+  "auth_error_banner_visible": true,
+  "localstorage_has_no_token_or_password": true,
+  "admin_role_badge_visible": true,
+  "session_survived_reload": true,
+  "logout_returned_to_login": true,
+  "member_does_not_see_admin_nav": true,
+  "member_does_not_see_admin_email": true,
+  "member_direct_admin_denied": true,
+  "console_has_no_passwords": true,
+  "console_has_no_bearer_token": true,
+  "page_errors": [],
+  "console_error_count": 5,
+  "console_logs_sample": [
+    "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+}
