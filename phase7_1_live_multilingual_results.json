@@ -1,0 +1,3807 @@
+{
+  "production_db_preserved": true,
+  "production_db_sha256": "269b1a0764b77c649819b40a5cb74d22b44d50a87c600bb3b895c7388d1d0e89",
+  "dataset_preserved": true,
+  "dataset_sha256": "9f643164e039250f784a00e8e2502205b9177e5d674f5e8096ff0676736a0472",
+  "summary": {
+    "mode": "live_qwen",
+    "count": 24,
+    "sql_generation": {
+      "valid_sql_rate": 1.0,
+      "validation_gate_acceptance_rate": 1.0,
+      "sql_syntax_validity_rate": 1.0,
+      "schema_validity_rate": 1.0,
+      "sql_plan_consistency_rate": 1.0,
+      "exact_match_rate": null,
+      "execution_accuracy": 0.8333,
+      "strict_full_result_match_rate": 0.5833,
+      "query_plan_accuracy": 1.0,
+      "query_ir_accuracy": 1.0,
+      "normalization_accuracy": 1.0,
+      "conversational_update_accuracy": null
+    },
+    "semantic_interpretation": {
+      "table_selection_accuracy": null,
+      "column_selection_accuracy": null,
+      "filter_extraction_accuracy": null,
+      "aggregation_target_accuracy": null,
+      "intent_classification_accuracy": null,
+      "top_n_interpretation_accuracy": null,
+      "join_path_accuracy": null
+    },
+    "reliability": {
+      "clarification_rate": 0.0,
+      "appropriate_clarification_rate": null,
+      "sql_correction_success_rate": null,
+      "sql_validation_rejection_rate": 0.0,
+      "execution_failure_rate": 0.0
+    },
+    "performance": {
+      "avg_inference_latency_s": 24.8095,
+      "avg_preprocessing_latency_s": 4.5859,
+      "avg_prompt_tokens": 621.0833,
+      "avg_generation_tokens": 26.2083,
+      "avg_total_request_latency_s": 29.3954
+    },
+    "multilingual": {
+      "per_language": {
+        "en": {
+          "count": 6,
+          "language_detection_accuracy": 1.0,
+          "normalization_accuracy": 1.0,
+          "query_ir_accuracy": 1.0,
+          "ir_equivalence_rate": 1.0,
+          "query_plan_accuracy": 1.0,
+          "valid_sql_rate": 1.0,
+          "validation_gate_acceptance_rate": 1.0,
+          "execution_accuracy": 0.6667,
+          "strict_full_result_match_rate": 0.5,
+          "avg_preprocessing_latency_s": 11.3843,
+          "avg_inference_latency_s": 16.6728,
+          "avg_total_latency_s": 28.0572
+        },
+        "mixed": {
+          "count": 6,
+          "language_detection_accuracy": 1.0,
+          "normalization_accuracy": 1.0,
+          "query_ir_accuracy": 1.0,
+          "ir_equivalence_rate": 1.0,
+          "query_plan_accuracy": 1.0,
+          "valid_sql_rate": 1.0,
+          "validation_gate_acceptance_rate": 1.0,
+          "execution_accuracy": 0.6667,
+          "strict_full_result_match_rate": 0.5,
+          "avg_preprocessing_latency_s": 3.887,
+          "avg_inference_latency_s": 29.1163,
+          "avg_total_latency_s": 33.0033
+        },
+        "te": {
+          "count": 6,
+          "language_detection_accuracy": 1.0,
+          "normalization_accuracy": 1.0,
+          "query_ir_accuracy": 1.0,
+          "ir_equivalence_rate": 1.0,
+          "query_plan_accuracy": 1.0,
+          "valid_sql_rate": 1.0,
+          "validation_gate_acceptance_rate": 1.0,
+          "execution_accuracy": 1.0,
+          "strict_full_result_match_rate": 0.6667,
+          "avg_preprocessing_latency_s": 0.424,
+          "avg_inference_latency_s": 15.743,
+          "avg_total_latency_s": 16.167
+        },
+        "transliterated_te": {
+          "count": 6,
+          "language_detection_accuracy": 1.0,
+          "normalization_accuracy": 1.0,
+          "query_ir_accuracy": 1.0,
+          "ir_equivalence_rate": 1.0,
+          "query_plan_accuracy": 1.0,
+          "valid_sql_rate": 1.0,
+          "validation_gate_acceptance_rate": 1.0,
+          "execution_accuracy": 1.0,
+          "strict_full_result_match_rate": 0.6667,
+          "avg_preprocessing_latency_s": 2.6483,
+          "avg_inference_latency_s": 37.7057,
+          "avg_total_latency_s": 40.354
+        }
+      },
+      "macro_avg_execution_accuracy": 0.8334,
+      "macro_avg_strict_full_result_match_rate": 0.5834,
+      "macro_avg_gate_acceptance_rate": 1.0,
+      "macro_avg_detection_accuracy": 1.0,
+      "macro_avg_ir_equivalence_rate": 1.0
+    }
+  },
+  "group1": [
+    {
+      "example": "A",
+      "language": "en",
+      "original_question": "Show students in CSE department who scored above 80 marks.",
+      "detected_language": "en",
+      "response_language": "en",
+      "normalized_query": "Show students in CSE department who scored above 80 marks.",
+      "query_ir": {
+        "metadata": {
+          "original_question": "Show students in CSE department who scored above 80 marks.",
+          "normalized_question": "Show students in CSE department who scored above 80 marks.",
+          "primary_intent": "filter",
+          "intents": [
+            "filter"
+          ],
+          "workspace_id": "stu_ws",
+          "complexity": "filtered",
+          "requires_clarification": false,
+          "clarification_type": null,
+          "clarification_reasons": []
+        },
+        "tables": {
+          "required_tables": [
+            "dataset"
+          ],
+          "table_aliases": {
+            "dataset": "dataset"
+          },
+          "intermediate_tables": [],
+          "approved_paths": [],
+          "join_predicates": []
+        },
+        "projection": {
+          "items": [
+            {
+              "table": "dataset",
+              "column": "department",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "explicit",
+              "confidence": 1.0
+            },
+            {
+              "table": "dataset",
+              "column": "marks",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "explicit",
+              "confidence": 1.0
+            },
+            {
+              "table": "dataset",
+              "column": "student_id",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "explicit",
+              "confidence": 0.67
+            }
+          ],
+          "distinct": false,
+          "explicit": true
+        },
+        "conditions": {
+          "logical_operator": "AND",
+          "conditions": [
+            {
+              "column": "department",
+              "operator": "=",
+              "table": "dataset",
+              "value": "CSE",
+              "data_type": "text",
+              "provenance": "explicit",
+              "confidence": 1.0,
+              "evidence": "Sample value match 'CSE' -> CSE"
+            },
+            {
+              "column": "marks",
+              "operator": ">",
+              "table": "dataset",
+              "value": 80,
+              "data_type": "integer",
+              "provenance": "explicit",
+              "confidence": 1.0,
+              "evidence": "Comparison: above 80 marks"
+            }
+          ],
+          "provenance": "explicit"
+        },
+        "date_expressions": {
+          "filters": [],
+          "temporal_grouping": null
+        },
+        "aggregation": {
+          "items": [],
+          "multi_table_risk": false
+        },
+        "grouping": {
+          "group_by": [],
+          "having": []
+        },
+        "ordering": [],
+        "limiting": null,
+        "subqueries": [],
+        "confidence": [],
+        "warnings": []
+      },
+      "ir_equivalent_to_en": true,
+      "success": true,
+      "generated_sql": "SELECT \"dataset\".\"department\", \"dataset\".\"marks\" FROM dataset WHERE department = 'CSE' AND marks > 80",
+      "deterministic_repair_used": false,
+      "validations": {
+        "syntax_valid": true,
+        "schema_valid": true,
+        "consistency_valid": true,
+        "gate_accepted": true
+      },
+      "actual_rows": [
+        {
+          "department": "CSE",
+          "marks": 91
+        },
+        {
+          "department": "CSE",
+          "marks": 84
+        }
+      ],
+      "expected_rows": [
+        {
+          "name": "Asha",
+          "marks": 91
+        },
+        {
+          "name": "Ravi",
+          "marks": 84
+        }
+      ],
+      "strict_result_match": false,
+      "execution_accurate": false,
+      "prompt_tokens": 731,
+      "eval_tokens": 30,
+      "inference_s": 18.617,
+      "total_s": 84.2,
+      "error_category": null,
+      "message": null
+    },
+    {
+      "example": "A",
+      "language": "te",
+      "original_question": "CSE విభాగంలో 80 కంటే ఎక్కువ మార్కులు వచ్చిన విద్యార్థులను చూపించు.",
+      "detected_language": "te",
+      "response_language": "te",
+      "normalized_query": "show in department CSE marks greater than 80 with students.",
+      "query_ir": {
+        "metadata": {
+          "original_question": "show in department CSE marks greater than 80 with students.",
+          "normalized_question": "show in department CSE marks greater than 80 with students.",
+          "primary_intent": "filter",
+          "intents": [
+            "filter"
+          ],
+          "workspace_id": "stu_ws",
+          "complexity": "filtered",
+          "requires_clarification": false,
+          "clarification_type": null,
+          "clarification_reasons": []
+        },
+        "tables": {
+          "required_tables": [
+            "dataset"
+          ],
+          "table_aliases": {
+            "dataset": "dataset"
+          },
+          "intermediate_tables": [],
+          "approved_paths": [],
+          "join_predicates": []
+        },
+        "projection": {
+          "items": [
+            {
+              "table": "dataset",
+              "column": "department",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "explicit",
+              "confidence": 1.0
+            },
+            {
+              "table": "dataset",
+              "column": "marks",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "explicit",
+              "confidence": 1.0
+            },
+            {
+              "table": "dataset",
+              "column": "student_id",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "explicit",
+              "confidence": 0.67
+            }
+          ],
+          "distinct": false,
+          "explicit": true
+        },
+        "conditions": {
+          "logical_operator": "AND",
+          "conditions": [
+            {
+              "column": "department",
+              "operator": "=",
+              "table": "dataset",
+              "value": "CSE",
+              "data_type": "text",
+              "provenance": "explicit",
+              "confidence": 1.0,
+              "evidence": "Sample value match 'CSE' -> CSE"
+            },
+            {
+              "column": "marks",
+              "operator": ">",
+              "table": "dataset",
+              "value": 80,
+              "data_type": "integer",
+              "provenance": "explicit",
+              "confidence": 1.0,
+              "evidence": "Comparison: CSE marks greater than 80"
+            }
+          ],
+          "provenance": "explicit"
+        },
+        "date_expressions": {
+          "filters": [],
+          "temporal_grouping": null
+        },
+        "aggregation": {
+          "items": [],
+          "multi_table_risk": false
+        },
+        "grouping": {
+          "group_by": [],
+          "having": []
+        },
+        "ordering": [],
+        "limiting": null,
+        "subqueries": [],
+        "confidence": [],
+        "warnings": [
+          "Ambiguous column reference(s) detected for phrase(s): department cse marks greater, department cse marks."
+        ]
+      },
+      "ir_equivalent_to_en": true,
+      "success": true,
+      "generated_sql": "SELECT department, marks, student_id \nFROM dataset \nWHERE department = 'CSE' AND marks > 80;",
+      "deterministic_repair_used": false,
+      "validations": {
+        "syntax_valid": true,
+        "schema_valid": true,
+        "consistency_valid": true,
+        "gate_accepted": true
+      },
+      "actual_rows": [
+        {
+          "department": "CSE",
+          "marks": 91,
+          "student_id": 1
+        },
+        {
+          "department": "CSE",
+          "marks": 84,
+          "student_id": 2
+        }
+      ],
+      "expected_rows": [
+        {
+          "name": "Asha",
+          "marks": 91
+        },
+        {
+          "name": "Ravi",
+          "marks": 84
+        }
+      ],
+      "strict_result_match": false,
+      "execution_accurate": true,
+      "prompt_tokens": 658,
+      "eval_tokens": 30,
+      "inference_s": 18.654,
+      "total_s": 19.04,
+      "error_category": null,
+      "message": null
+    },
+    {
+      "example": "A",
+      "language": "mixed",
+      "original_question": "CSE department లో 80 కంటే ఎక్కువ marks వచ్చిన students చూపించు.",
+      "detected_language": "mixed",
+      "response_language": "mixed",
+      "normalized_query": "show CSE department in marks greater than 80 with students.",
+      "query_ir": {
+        "metadata": {
+          "original_question": "show CSE department in marks greater than 80 with students.",
+          "normalized_question": "show CSE department in marks greater than 80 with students.",
+          "primary_intent": "filter",
+          "intents": [
+            "filter"
+          ],
+          "workspace_id": "stu_ws",
+          "complexity": "filtered",
+          "requires_clarification": false,
+          "clarification_type": null,
+          "clarification_reasons": []
+        },
+        "tables": {
+          "required_tables": [
+            "dataset"
+          ],
+          "table_aliases": {
+            "dataset": "dataset"
+          },
+          "intermediate_tables": [],
+          "approved_paths": [],
+          "join_predicates": []
+        },
+        "projection": {
+          "items": [
+            {
+              "table": "dataset",
+              "column": "department",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "explicit",
+              "confidence": 1.0
+            },
+            {
+              "table": "dataset",
+              "column": "marks",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "explicit",
+              "confidence": 1.0
+            },
+            {
+              "table": "dataset",
+              "column": "student_id",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "explicit",
+              "confidence": 0.67
+            }
+          ],
+          "distinct": false,
+          "explicit": true
+        },
+        "conditions": {
+          "logical_operator": "AND",
+          "conditions": [
+            {
+              "column": "department",
+              "operator": "=",
+              "table": "dataset",
+              "value": "CSE",
+              "data_type": "text",
+              "provenance": "explicit",
+              "confidence": 1.0,
+              "evidence": "Sample value match 'CSE' -> CSE"
+            },
+            {
+              "column": "marks",
+              "operator": ">",
+              "table": "dataset",
+              "value": 80,
+              "data_type": "integer",
+              "provenance": "explicit",
+              "confidence": 1.0,
+              "evidence": "Comparison: in marks greater than 80"
+            }
+          ],
+          "provenance": "explicit"
+        },
+        "date_expressions": {
+          "filters": [],
+          "temporal_grouping": null
+        },
+        "aggregation": {
+          "items": [],
+          "multi_table_risk": false
+        },
+        "grouping": {
+          "group_by": [],
+          "having": []
+        },
+        "ordering": [],
+        "limiting": null,
+        "subqueries": [],
+        "confidence": [],
+        "warnings": []
+      },
+      "ir_equivalent_to_en": true,
+      "success": true,
+      "generated_sql": "SELECT \"dataset\".\"department\" FROM dataset WHERE department = 'CSE' AND marks > 80",
+      "deterministic_repair_used": false,
+      "validations": {
+        "syntax_valid": true,
+        "schema_valid": true,
+        "consistency_valid": true,
+        "gate_accepted": true
+      },
+      "actual_rows": [
+        {
+          "department": "CSE"
+        },
+        {
+          "department": "CSE"
+        }
+      ],
+      "expected_rows": [
+        {
+          "name": "Asha",
+          "marks": 91
+        },
+        {
+          "name": "Ravi",
+          "marks": 84
+        }
+      ],
+      "strict_result_match": false,
+      "execution_accurate": false,
+      "prompt_tokens": 733,
+      "eval_tokens": 30,
+      "inference_s": 63.549,
+      "total_s": 79.892,
+      "error_category": null,
+      "message": null
+    },
+    {
+      "example": "A",
+      "language": "transliterated_te",
+      "original_question": "CSE vibhagamlo 80 kanna ekkuva markulu vachina vidyarthulu chupinchu.",
+      "detected_language": "transliterated_te",
+      "response_language": "te",
+      "normalized_query": "show in department CSE marks greater than 80 with students.",
+      "query_ir": {
+        "metadata": {
+          "original_question": "show in department CSE marks greater than 80 with students.",
+          "normalized_question": "show in department CSE marks greater than 80 with students.",
+          "primary_intent": "filter",
+          "intents": [
+            "filter"
+          ],
+          "workspace_id": "stu_ws",
+          "complexity": "filtered",
+          "requires_clarification": false,
+          "clarification_type": null,
+          "clarification_reasons": []
+        },
+        "tables": {
+          "required_tables": [
+            "dataset"
+          ],
+          "table_aliases": {
+            "dataset": "dataset"
+          },
+          "intermediate_tables": [],
+          "approved_paths": [],
+          "join_predicates": []
+        },
+        "projection": {
+          "items": [
+            {
+              "table": "dataset",
+              "column": "department",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "explicit",
+              "confidence": 1.0
+            },
+            {
+              "table": "dataset",
+              "column": "marks",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "explicit",
+              "confidence": 1.0
+            },
+            {
+              "table": "dataset",
+              "column": "student_id",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "explicit",
+              "confidence": 0.67
+            }
+          ],
+          "distinct": false,
+          "explicit": true
+        },
+        "conditions": {
+          "logical_operator": "AND",
+          "conditions": [
+            {
+              "column": "department",
+              "operator": "=",
+              "table": "dataset",
+              "value": "CSE",
+              "data_type": "text",
+              "provenance": "explicit",
+              "confidence": 1.0,
+              "evidence": "Sample value match 'CSE' -> CSE"
+            },
+            {
+              "column": "marks",
+              "operator": ">",
+              "table": "dataset",
+              "value": 80,
+              "data_type": "integer",
+              "provenance": "explicit",
+              "confidence": 1.0,
+              "evidence": "Comparison: CSE marks greater than 80"
+            }
+          ],
+          "provenance": "explicit"
+        },
+        "date_expressions": {
+          "filters": [],
+          "temporal_grouping": null
+        },
+        "aggregation": {
+          "items": [],
+          "multi_table_risk": false
+        },
+        "grouping": {
+          "group_by": [],
+          "having": []
+        },
+        "ordering": [],
+        "limiting": null,
+        "subqueries": [],
+        "confidence": [],
+        "warnings": [
+          "Ambiguous column reference(s) detected for phrase(s): department cse marks greater, department cse marks."
+        ]
+      },
+      "ir_equivalent_to_en": true,
+      "success": true,
+      "generated_sql": "SELECT department, marks, student_id \nFROM dataset \nWHERE department = 'CSE' AND marks > 80;",
+      "deterministic_repair_used": false,
+      "validations": {
+        "syntax_valid": true,
+        "schema_valid": true,
+        "consistency_valid": true,
+        "gate_accepted": true
+      },
+      "actual_rows": [
+        {
+          "department": "CSE",
+          "marks": 91,
+          "student_id": 1
+        },
+        {
+          "department": "CSE",
+          "marks": 84,
+          "student_id": 2
+        }
+      ],
+      "expected_rows": [
+        {
+          "name": "Asha",
+          "marks": 91
+        },
+        {
+          "name": "Ravi",
+          "marks": 84
+        }
+      ],
+      "strict_result_match": false,
+      "execution_accurate": true,
+      "prompt_tokens": 660,
+      "eval_tokens": 30,
+      "inference_s": 17.418,
+      "total_s": 17.818,
+      "error_category": null,
+      "message": null
+    },
+    {
+      "example": "B",
+      "language": "en",
+      "original_question": "Show customers from Visakhapatnam.",
+      "detected_language": "en",
+      "response_language": "en",
+      "normalized_query": "Show customers from Visakhapatnam.",
+      "query_ir": {
+        "metadata": {
+          "original_question": "Show customers from Visakhapatnam.",
+          "normalized_question": "Show customers from Visakhapatnam.",
+          "primary_intent": "filter",
+          "intents": [
+            "filter"
+          ],
+          "workspace_id": "ecom_ws",
+          "complexity": "filtered",
+          "requires_clarification": false,
+          "clarification_type": null,
+          "clarification_reasons": []
+        },
+        "tables": {
+          "required_tables": [
+            "customers"
+          ],
+          "table_aliases": {
+            "customers": "customers"
+          },
+          "intermediate_tables": [],
+          "approved_paths": [],
+          "join_predicates": []
+        },
+        "projection": {
+          "items": [],
+          "distinct": false,
+          "explicit": false
+        },
+        "conditions": {
+          "logical_operator": "AND",
+          "conditions": [
+            {
+              "column": "city",
+              "operator": "=",
+              "table": "customers",
+              "value": "Visakhapatnam",
+              "data_type": "text",
+              "provenance": "explicit",
+              "confidence": 1.0,
+              "evidence": "Sample value match 'Visakhapatnam' -> Visakhapatnam"
+            }
+          ],
+          "provenance": "explicit"
+        },
+        "date_expressions": {
+          "filters": [],
+          "temporal_grouping": null
+        },
+        "aggregation": {
+          "items": [],
+          "multi_table_risk": false
+        },
+        "grouping": {
+          "group_by": [],
+          "having": []
+        },
+        "ordering": [],
+        "limiting": null,
+        "subqueries": [],
+        "confidence": [],
+        "warnings": []
+      },
+      "ir_equivalent_to_en": true,
+      "success": true,
+      "generated_sql": "SELECT *\nFROM customers\nWHERE city = 'Visakhapatnam';",
+      "deterministic_repair_used": false,
+      "validations": {
+        "syntax_valid": true,
+        "schema_valid": true,
+        "consistency_valid": true,
+        "gate_accepted": true
+      },
+      "actual_rows": [
+        {
+          "customer_id": 1,
+          "customer_name": "Ananya",
+          "city": "Visakhapatnam"
+        },
+        {
+          "customer_id": 3,
+          "customer_name": "Lakshmi",
+          "city": "Visakhapatnam"
+        }
+      ],
+      "expected_rows": [
+        {
+          "customer_name": "Ananya"
+        },
+        {
+          "customer_name": "Lakshmi"
+        }
+      ],
+      "strict_result_match": true,
+      "execution_accurate": true,
+      "prompt_tokens": 599,
+      "eval_tokens": 19,
+      "inference_s": 15.874,
+      "total_s": 16.433,
+      "error_category": null,
+      "message": null
+    },
+    {
+      "example": "B",
+      "language": "te",
+      "original_question": "విశాఖపట్నంలో ఉన్న కస్టమర్లను చూపించు.",
+      "detected_language": "te",
+      "response_language": "te",
+      "normalized_query": "show in Visakhapatnam with customer.",
+      "query_ir": {
+        "metadata": {
+          "original_question": "show in Visakhapatnam with customer.",
+          "normalized_question": "show in Visakhapatnam with customer.",
+          "primary_intent": "filter",
+          "intents": [
+            "filter"
+          ],
+          "workspace_id": "ecom_ws",
+          "complexity": "filtered",
+          "requires_clarification": false,
+          "clarification_type": null,
+          "clarification_reasons": []
+        },
+        "tables": {
+          "required_tables": [
+            "customers"
+          ],
+          "table_aliases": {
+            "customers": "customers"
+          },
+          "intermediate_tables": [],
+          "approved_paths": [],
+          "join_predicates": []
+        },
+        "projection": {
+          "items": [],
+          "distinct": false,
+          "explicit": false
+        },
+        "conditions": {
+          "logical_operator": "AND",
+          "conditions": [
+            {
+              "column": "city",
+              "operator": "=",
+              "table": "customers",
+              "value": "Visakhapatnam",
+              "data_type": "text",
+              "provenance": "explicit",
+              "confidence": 1.0,
+              "evidence": "Sample value match 'Visakhapatnam' -> Visakhapatnam"
+            }
+          ],
+          "provenance": "explicit"
+        },
+        "date_expressions": {
+          "filters": [],
+          "temporal_grouping": null
+        },
+        "aggregation": {
+          "items": [],
+          "multi_table_risk": false
+        },
+        "grouping": {
+          "group_by": [],
+          "having": []
+        },
+        "ordering": [],
+        "limiting": null,
+        "subqueries": [],
+        "confidence": [],
+        "warnings": []
+      },
+      "ir_equivalent_to_en": true,
+      "success": true,
+      "generated_sql": "SELECT *\nFROM customers\nWHERE city = 'Visakhapatnam';",
+      "deterministic_repair_used": false,
+      "validations": {
+        "syntax_valid": true,
+        "schema_valid": true,
+        "consistency_valid": true,
+        "gate_accepted": true
+      },
+      "actual_rows": [
+        {
+          "customer_id": 1,
+          "customer_name": "Ananya",
+          "city": "Visakhapatnam"
+        },
+        {
+          "customer_id": 3,
+          "customer_name": "Lakshmi",
+          "city": "Visakhapatnam"
+        }
+      ],
+      "expected_rows": [
+        {
+          "customer_name": "Ananya"
+        },
+        {
+          "customer_name": "Lakshmi"
+        }
+      ],
+      "strict_result_match": true,
+      "execution_accurate": true,
+      "prompt_tokens": 605,
+      "eval_tokens": 19,
+      "inference_s": 14.838,
+      "total_s": 15.381,
+      "error_category": null,
+      "message": null
+    },
+    {
+      "example": "B",
+      "language": "mixed",
+      "original_question": "విశాఖపట్నంలో ఉన్న customers చూపించు.",
+      "detected_language": "mixed",
+      "response_language": "mixed",
+      "normalized_query": "show in Visakhapatnam with customers.",
+      "query_ir": {
+        "metadata": {
+          "original_question": "show in Visakhapatnam with customers.",
+          "normalized_question": "show in Visakhapatnam with customers.",
+          "primary_intent": "filter",
+          "intents": [
+            "filter"
+          ],
+          "workspace_id": "ecom_ws",
+          "complexity": "filtered",
+          "requires_clarification": false,
+          "clarification_type": null,
+          "clarification_reasons": []
+        },
+        "tables": {
+          "required_tables": [
+            "customers"
+          ],
+          "table_aliases": {
+            "customers": "customers"
+          },
+          "intermediate_tables": [],
+          "approved_paths": [],
+          "join_predicates": []
+        },
+        "projection": {
+          "items": [],
+          "distinct": false,
+          "explicit": false
+        },
+        "conditions": {
+          "logical_operator": "AND",
+          "conditions": [
+            {
+              "column": "city",
+              "operator": "=",
+              "table": "customers",
+              "value": "Visakhapatnam",
+              "data_type": "text",
+              "provenance": "explicit",
+              "confidence": 1.0,
+              "evidence": "Sample value match 'Visakhapatnam' -> Visakhapatnam"
+            }
+          ],
+          "provenance": "explicit"
+        },
+        "date_expressions": {
+          "filters": [],
+          "temporal_grouping": null
+        },
+        "aggregation": {
+          "items": [],
+          "multi_table_risk": false
+        },
+        "grouping": {
+          "group_by": [],
+          "having": []
+        },
+        "ordering": [],
+        "limiting": null,
+        "subqueries": [],
+        "confidence": [],
+        "warnings": []
+      },
+      "ir_equivalent_to_en": true,
+      "success": true,
+      "generated_sql": "SELECT *\nFROM customers\nWHERE city = 'Visakhapatnam';",
+      "deterministic_repair_used": false,
+      "validations": {
+        "syntax_valid": true,
+        "schema_valid": true,
+        "consistency_valid": true,
+        "gate_accepted": true
+      },
+      "actual_rows": [
+        {
+          "customer_id": 1,
+          "customer_name": "Ananya",
+          "city": "Visakhapatnam"
+        },
+        {
+          "customer_id": 3,
+          "customer_name": "Lakshmi",
+          "city": "Visakhapatnam"
+        }
+      ],
+      "expected_rows": [
+        {
+          "customer_name": "Ananya"
+        },
+        {
+          "customer_name": "Lakshmi"
+        }
+      ],
+      "strict_result_match": true,
+      "execution_accurate": true,
+      "prompt_tokens": 605,
+      "eval_tokens": 19,
+      "inference_s": 35.671,
+      "total_s": 36.759,
+      "error_category": null,
+      "message": null
+    },
+    {
+      "example": "B",
+      "language": "transliterated_te",
+      "original_question": "Visakhapatnam lo unna kustomarlu chupinchu.",
+      "detected_language": "transliterated_te",
+      "response_language": "te",
+      "normalized_query": "show Visakhapatnam in with customers.",
+      "query_ir": {
+        "metadata": {
+          "original_question": "show Visakhapatnam in with customers.",
+          "normalized_question": "show Visakhapatnam in with customers.",
+          "primary_intent": "filter",
+          "intents": [
+            "filter"
+          ],
+          "workspace_id": "ecom_ws",
+          "complexity": "filtered",
+          "requires_clarification": false,
+          "clarification_type": null,
+          "clarification_reasons": []
+        },
+        "tables": {
+          "required_tables": [
+            "customers"
+          ],
+          "table_aliases": {
+            "customers": "customers"
+          },
+          "intermediate_tables": [],
+          "approved_paths": [],
+          "join_predicates": []
+        },
+        "projection": {
+          "items": [],
+          "distinct": false,
+          "explicit": false
+        },
+        "conditions": {
+          "logical_operator": "AND",
+          "conditions": [
+            {
+              "column": "city",
+              "operator": "=",
+              "table": "customers",
+              "value": "Visakhapatnam",
+              "data_type": "text",
+              "provenance": "explicit",
+              "confidence": 1.0,
+              "evidence": "Sample value match 'Visakhapatnam' -> Visakhapatnam"
+            }
+          ],
+          "provenance": "explicit"
+        },
+        "date_expressions": {
+          "filters": [],
+          "temporal_grouping": null
+        },
+        "aggregation": {
+          "items": [],
+          "multi_table_risk": false
+        },
+        "grouping": {
+          "group_by": [],
+          "having": []
+        },
+        "ordering": [],
+        "limiting": null,
+        "subqueries": [],
+        "confidence": [],
+        "warnings": []
+      },
+      "ir_equivalent_to_en": true,
+      "success": true,
+      "generated_sql": "SELECT *\nFROM customers\nWHERE city = 'Visakhapatnam';",
+      "deterministic_repair_used": false,
+      "validations": {
+        "syntax_valid": true,
+        "schema_valid": true,
+        "consistency_valid": true,
+        "gate_accepted": true
+      },
+      "actual_rows": [
+        {
+          "customer_id": 1,
+          "customer_name": "Ananya",
+          "city": "Visakhapatnam"
+        },
+        {
+          "customer_id": 3,
+          "customer_name": "Lakshmi",
+          "city": "Visakhapatnam"
+        }
+      ],
+      "expected_rows": [
+        {
+          "customer_name": "Ananya"
+        },
+        {
+          "customer_name": "Lakshmi"
+        }
+      ],
+      "strict_result_match": true,
+      "execution_accurate": true,
+      "prompt_tokens": 607,
+      "eval_tokens": 19,
+      "inference_s": 27.488,
+      "total_s": 34.744,
+      "error_category": null,
+      "message": null
+    },
+    {
+      "example": "C",
+      "language": "en",
+      "original_question": "Show the average salary for each department.",
+      "detected_language": "en",
+      "response_language": "en",
+      "normalized_query": "Show the average salary for each department.",
+      "query_ir": {
+        "metadata": {
+          "original_question": "Show the average salary for each department.",
+          "normalized_question": "Show the average salary for each department.",
+          "primary_intent": "average",
+          "intents": [
+            "average",
+            "group"
+          ],
+          "workspace_id": "emp_ws",
+          "complexity": "grouped",
+          "requires_clarification": false,
+          "clarification_type": null,
+          "clarification_reasons": []
+        },
+        "tables": {
+          "required_tables": [
+            "dataset"
+          ],
+          "table_aliases": {
+            "dataset": "dataset"
+          },
+          "intermediate_tables": [],
+          "approved_paths": [],
+          "join_predicates": []
+        },
+        "projection": {
+          "items": [
+            {
+              "table": "dataset",
+              "column": "department",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "explicit",
+              "confidence": 1.0
+            },
+            {
+              "table": "dataset",
+              "column": "salary",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "explicit",
+              "confidence": 1.0
+            }
+          ],
+          "distinct": false,
+          "explicit": true
+        },
+        "conditions": null,
+        "date_expressions": {
+          "filters": [],
+          "temporal_grouping": null
+        },
+        "aggregation": {
+          "items": [
+            {
+              "function": "AVG",
+              "table": "dataset",
+              "column": "salary",
+              "alias": "avg_salary",
+              "distinct": false,
+              "provenance": "explicit",
+              "confidence": 1.0
+            }
+          ],
+          "multi_table_risk": false
+        },
+        "grouping": {
+          "group_by": [
+            {
+              "table": "dataset",
+              "column": "department",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "explicit",
+              "confidence": 1.0
+            }
+          ],
+          "having": []
+        },
+        "ordering": [],
+        "limiting": null,
+        "subqueries": [],
+        "confidence": [],
+        "warnings": []
+      },
+      "ir_equivalent_to_en": true,
+      "success": true,
+      "generated_sql": "SELECT dataset.department, AVG(dataset.salary) AS average_salary\nFROM dataset\nGROUP BY dataset.department;",
+      "deterministic_repair_used": false,
+      "validations": {
+        "syntax_valid": true,
+        "schema_valid": true,
+        "consistency_valid": true,
+        "gate_accepted": true
+      },
+      "actual_rows": [
+        {
+          "department": "Engineering",
+          "average_salary": 80000.0
+        },
+        {
+          "department": "Sales",
+          "average_salary": 70000.0
+        }
+      ],
+      "expected_rows": [
+        {
+          "department": "Engineering",
+          "avg_salary": 80000.0
+        },
+        {
+          "department": "Sales",
+          "avg_salary": 70000.0
+        }
+      ],
+      "strict_result_match": true,
+      "execution_accurate": true,
+      "prompt_tokens": 557,
+      "eval_tokens": 25,
+      "inference_s": 15.199,
+      "total_s": 15.662,
+      "error_category": null,
+      "message": null
+    },
+    {
+      "example": "C",
+      "language": "te",
+      "original_question": "ప్రతి విభాగానికి సగటు జీతం చూపించు.",
+      "detected_language": "te",
+      "response_language": "te",
+      "normalized_query": "show for each department average salary.",
+      "query_ir": {
+        "metadata": {
+          "original_question": "show for each department average salary.",
+          "normalized_question": "show for each department average salary.",
+          "primary_intent": "average",
+          "intents": [
+            "average",
+            "group"
+          ],
+          "workspace_id": "emp_ws",
+          "complexity": "grouped",
+          "requires_clarification": false,
+          "clarification_type": null,
+          "clarification_reasons": []
+        },
+        "tables": {
+          "required_tables": [
+            "dataset"
+          ],
+          "table_aliases": {
+            "dataset": "dataset"
+          },
+          "intermediate_tables": [],
+          "approved_paths": [],
+          "join_predicates": []
+        },
+        "projection": {
+          "items": [
+            {
+              "table": "dataset",
+              "column": "department",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "explicit",
+              "confidence": 1.0
+            },
+            {
+              "table": "dataset",
+              "column": "salary",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "explicit",
+              "confidence": 1.0
+            }
+          ],
+          "distinct": false,
+          "explicit": true
+        },
+        "conditions": null,
+        "date_expressions": {
+          "filters": [],
+          "temporal_grouping": null
+        },
+        "aggregation": {
+          "items": [
+            {
+              "function": "AVG",
+              "table": "dataset",
+              "column": "salary",
+              "alias": "avg_salary",
+              "distinct": false,
+              "provenance": "explicit",
+              "confidence": 1.0
+            }
+          ],
+          "multi_table_risk": false
+        },
+        "grouping": {
+          "group_by": [
+            {
+              "table": "dataset",
+              "column": "department",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "explicit",
+              "confidence": 1.0
+            }
+          ],
+          "having": []
+        },
+        "ordering": [],
+        "limiting": null,
+        "subqueries": [],
+        "confidence": [],
+        "warnings": [
+          "Ambiguous column reference(s) detected for phrase(s): department average salary."
+        ]
+      },
+      "ir_equivalent_to_en": true,
+      "success": true,
+      "generated_sql": "SELECT department, AVG(salary) AS average_salary\nFROM dataset\nGROUP BY department;",
+      "deterministic_repair_used": false,
+      "validations": {
+        "syntax_valid": true,
+        "schema_valid": true,
+        "consistency_valid": true,
+        "gate_accepted": true
+      },
+      "actual_rows": [
+        {
+          "department": "Engineering",
+          "average_salary": 80000.0
+        },
+        {
+          "department": "Sales",
+          "average_salary": 70000.0
+        }
+      ],
+      "expected_rows": [
+        {
+          "department": "Engineering",
+          "avg_salary": 80000.0
+        },
+        {
+          "department": "Sales",
+          "avg_salary": 70000.0
+        }
+      ],
+      "strict_result_match": true,
+      "execution_accurate": true,
+      "prompt_tokens": 561,
+      "eval_tokens": 23,
+      "inference_s": 13.628,
+      "total_s": 13.963,
+      "error_category": null,
+      "message": null
+    },
+    {
+      "example": "C",
+      "language": "mixed",
+      "original_question": "ప్రతి department కి average salary చూపించు.",
+      "detected_language": "mixed",
+      "response_language": "mixed",
+      "normalized_query": "show for each department average salary.",
+      "query_ir": {
+        "metadata": {
+          "original_question": "show for each department average salary.",
+          "normalized_question": "show for each department average salary.",
+          "primary_intent": "average",
+          "intents": [
+            "average",
+            "group"
+          ],
+          "workspace_id": "emp_ws",
+          "complexity": "grouped",
+          "requires_clarification": false,
+          "clarification_type": null,
+          "clarification_reasons": []
+        },
+        "tables": {
+          "required_tables": [
+            "dataset"
+          ],
+          "table_aliases": {
+            "dataset": "dataset"
+          },
+          "intermediate_tables": [],
+          "approved_paths": [],
+          "join_predicates": []
+        },
+        "projection": {
+          "items": [
+            {
+              "table": "dataset",
+              "column": "department",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "explicit",
+              "confidence": 1.0
+            },
+            {
+              "table": "dataset",
+              "column": "salary",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "explicit",
+              "confidence": 1.0
+            }
+          ],
+          "distinct": false,
+          "explicit": true
+        },
+        "conditions": null,
+        "date_expressions": {
+          "filters": [],
+          "temporal_grouping": null
+        },
+        "aggregation": {
+          "items": [
+            {
+              "function": "AVG",
+              "table": "dataset",
+              "column": "salary",
+              "alias": "avg_salary",
+              "distinct": false,
+              "provenance": "explicit",
+              "confidence": 1.0
+            }
+          ],
+          "multi_table_risk": false
+        },
+        "grouping": {
+          "group_by": [
+            {
+              "table": "dataset",
+              "column": "department",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "explicit",
+              "confidence": 1.0
+            }
+          ],
+          "having": []
+        },
+        "ordering": [],
+        "limiting": null,
+        "subqueries": [],
+        "confidence": [],
+        "warnings": [
+          "Ambiguous column reference(s) detected for phrase(s): department average salary."
+        ]
+      },
+      "ir_equivalent_to_en": true,
+      "success": true,
+      "generated_sql": "SELECT AVG(dataset.salary) AS average_salary\nFROM dataset\nGROUP BY dataset.department;",
+      "deterministic_repair_used": false,
+      "validations": {
+        "syntax_valid": true,
+        "schema_valid": true,
+        "consistency_valid": true,
+        "gate_accepted": true
+      },
+      "actual_rows": [
+        {
+          "average_salary": 80000.0
+        },
+        {
+          "average_salary": 70000.0
+        }
+      ],
+      "expected_rows": [
+        {
+          "department": "Engineering",
+          "avg_salary": 80000.0
+        },
+        {
+          "department": "Sales",
+          "avg_salary": 70000.0
+        }
+      ],
+      "strict_result_match": false,
+      "execution_accurate": false,
+      "prompt_tokens": 561,
+      "eval_tokens": 22,
+      "inference_s": 14.523,
+      "total_s": 14.813,
+      "error_category": null,
+      "message": null
+    },
+    {
+      "example": "C",
+      "language": "transliterated_te",
+      "original_question": "prathi vibhagam ki sagatu jeetam chupinchu.",
+      "detected_language": "transliterated_te",
+      "response_language": "te",
+      "normalized_query": "show for each department average salary.",
+      "query_ir": {
+        "metadata": {
+          "original_question": "show for each department average salary.",
+          "normalized_question": "show for each department average salary.",
+          "primary_intent": "average",
+          "intents": [
+            "average",
+            "group"
+          ],
+          "workspace_id": "emp_ws",
+          "complexity": "grouped",
+          "requires_clarification": false,
+          "clarification_type": null,
+          "clarification_reasons": []
+        },
+        "tables": {
+          "required_tables": [
+            "dataset"
+          ],
+          "table_aliases": {
+            "dataset": "dataset"
+          },
+          "intermediate_tables": [],
+          "approved_paths": [],
+          "join_predicates": []
+        },
+        "projection": {
+          "items": [
+            {
+              "table": "dataset",
+              "column": "department",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "explicit",
+              "confidence": 1.0
+            },
+            {
+              "table": "dataset",
+              "column": "salary",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "explicit",
+              "confidence": 1.0
+            }
+          ],
+          "distinct": false,
+          "explicit": true
+        },
+        "conditions": null,
+        "date_expressions": {
+          "filters": [],
+          "temporal_grouping": null
+        },
+        "aggregation": {
+          "items": [
+            {
+              "function": "AVG",
+              "table": "dataset",
+              "column": "salary",
+              "alias": "avg_salary",
+              "distinct": false,
+              "provenance": "explicit",
+              "confidence": 1.0
+            }
+          ],
+          "multi_table_risk": false
+        },
+        "grouping": {
+          "group_by": [
+            {
+              "table": "dataset",
+              "column": "department",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "explicit",
+              "confidence": 1.0
+            }
+          ],
+          "having": []
+        },
+        "ordering": [],
+        "limiting": null,
+        "subqueries": [],
+        "confidence": [],
+        "warnings": [
+          "Ambiguous column reference(s) detected for phrase(s): department average salary."
+        ]
+      },
+      "ir_equivalent_to_en": true,
+      "success": true,
+      "generated_sql": "SELECT dataset.department, AVG(dataset.salary) AS average_salary\nFROM dataset\nGROUP BY dataset.department;",
+      "deterministic_repair_used": false,
+      "validations": {
+        "syntax_valid": true,
+        "schema_valid": true,
+        "consistency_valid": true,
+        "gate_accepted": true
+      },
+      "actual_rows": [
+        {
+          "department": "Engineering",
+          "average_salary": 80000.0
+        },
+        {
+          "department": "Sales",
+          "average_salary": 70000.0
+        }
+      ],
+      "expected_rows": [
+        {
+          "department": "Engineering",
+          "avg_salary": 80000.0
+        },
+        {
+          "department": "Sales",
+          "avg_salary": 70000.0
+        }
+      ],
+      "strict_result_match": true,
+      "execution_accurate": true,
+      "prompt_tokens": 563,
+      "eval_tokens": 25,
+      "inference_s": 52.963,
+      "total_s": 53.283,
+      "error_category": null,
+      "message": null
+    },
+    {
+      "example": "D",
+      "language": "en",
+      "original_question": "Show the top 3 students by marks.",
+      "detected_language": "en",
+      "response_language": "en",
+      "normalized_query": "Show the top 3 students by marks.",
+      "query_ir": {
+        "metadata": {
+          "original_question": "Show the top 3 students by marks.",
+          "normalized_question": "Show the top 3 students by marks.",
+          "primary_intent": "ranking",
+          "intents": [
+            "ranking",
+            "sort"
+          ],
+          "workspace_id": "stu_ws",
+          "complexity": "ranking",
+          "requires_clarification": false,
+          "clarification_type": null,
+          "clarification_reasons": []
+        },
+        "tables": {
+          "required_tables": [
+            "dataset"
+          ],
+          "table_aliases": {
+            "dataset": "dataset"
+          },
+          "intermediate_tables": [],
+          "approved_paths": [],
+          "join_predicates": []
+        },
+        "projection": {
+          "items": [
+            {
+              "table": "dataset",
+              "column": "marks",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "explicit",
+              "confidence": 1.0
+            },
+            {
+              "table": "dataset",
+              "column": "student_id",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "explicit",
+              "confidence": 0.69
+            }
+          ],
+          "distinct": false,
+          "explicit": true
+        },
+        "conditions": null,
+        "date_expressions": {
+          "filters": [],
+          "temporal_grouping": null
+        },
+        "aggregation": {
+          "items": [],
+          "multi_table_risk": false
+        },
+        "grouping": {
+          "group_by": [],
+          "having": []
+        },
+        "ordering": [
+          {
+            "table": "dataset",
+            "column": "marks",
+            "direction": "DESC",
+            "priority": 1,
+            "aggregate_function": null,
+            "provenance": "explicit"
+          }
+        ],
+        "limiting": {
+          "limit": 3,
+          "offset": null,
+          "is_top_n": true,
+          "tie_ambiguous": false,
+          "provenance": "explicit"
+        },
+        "subqueries": [],
+        "confidence": [],
+        "warnings": []
+      },
+      "ir_equivalent_to_en": true,
+      "success": true,
+      "generated_sql": "SELECT dataset.marks, dataset.student_id\nFROM dataset\nORDER BY dataset.marks DESC\nLIMIT 3;",
+      "deterministic_repair_used": false,
+      "validations": {
+        "syntax_valid": true,
+        "schema_valid": true,
+        "consistency_valid": true,
+        "gate_accepted": true
+      },
+      "actual_rows": [
+        {
+          "marks": 91,
+          "student_id": 1
+        },
+        {
+          "marks": 89,
+          "student_id": 4
+        },
+        {
+          "marks": 84,
+          "student_id": 2
+        }
+      ],
+      "expected_rows": [
+        {
+          "name": "Asha",
+          "marks": 91
+        },
+        {
+          "name": "Meera",
+          "marks": 89
+        },
+        {
+          "name": "Ravi",
+          "marks": 84
+        }
+      ],
+      "strict_result_match": false,
+      "execution_accurate": true,
+      "prompt_tokens": 588,
+      "eval_tokens": 28,
+      "inference_s": 16.173,
+      "total_s": 16.843,
+      "error_category": null,
+      "message": null
+    },
+    {
+      "example": "D",
+      "language": "te",
+      "original_question": "మార్కుల ఆధారంగా మొదటి మూడు విద్యార్థులను చూపించు.",
+      "detected_language": "te",
+      "response_language": "te",
+      "normalized_query": "show top 3 students by marks.",
+      "query_ir": {
+        "metadata": {
+          "original_question": "show top 3 students by marks.",
+          "normalized_question": "show top 3 students by marks.",
+          "primary_intent": "ranking",
+          "intents": [
+            "ranking",
+            "sort"
+          ],
+          "workspace_id": "stu_ws",
+          "complexity": "ranking",
+          "requires_clarification": false,
+          "clarification_type": null,
+          "clarification_reasons": []
+        },
+        "tables": {
+          "required_tables": [
+            "dataset"
+          ],
+          "table_aliases": {
+            "dataset": "dataset"
+          },
+          "intermediate_tables": [],
+          "approved_paths": [],
+          "join_predicates": []
+        },
+        "projection": {
+          "items": [
+            {
+              "table": "dataset",
+              "column": "marks",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "explicit",
+              "confidence": 1.0
+            },
+            {
+              "table": "dataset",
+              "column": "student_id",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "explicit",
+              "confidence": 0.69
+            }
+          ],
+          "distinct": false,
+          "explicit": true
+        },
+        "conditions": null,
+        "date_expressions": {
+          "filters": [],
+          "temporal_grouping": null
+        },
+        "aggregation": {
+          "items": [],
+          "multi_table_risk": false
+        },
+        "grouping": {
+          "group_by": [],
+          "having": []
+        },
+        "ordering": [
+          {
+            "table": "dataset",
+            "column": "marks",
+            "direction": "DESC",
+            "priority": 1,
+            "aggregate_function": null,
+            "provenance": "explicit"
+          }
+        ],
+        "limiting": {
+          "limit": 3,
+          "offset": null,
+          "is_top_n": true,
+          "tie_ambiguous": false,
+          "provenance": "explicit"
+        },
+        "subqueries": [],
+        "confidence": [],
+        "warnings": []
+      },
+      "ir_equivalent_to_en": true,
+      "success": true,
+      "generated_sql": "SELECT dataset.marks, dataset.student_id\nFROM dataset\nORDER BY dataset.marks DESC\nLIMIT 3;",
+      "deterministic_repair_used": false,
+      "validations": {
+        "syntax_valid": true,
+        "schema_valid": true,
+        "consistency_valid": true,
+        "gate_accepted": true
+      },
+      "actual_rows": [
+        {
+          "marks": 91,
+          "student_id": 1
+        },
+        {
+          "marks": 89,
+          "student_id": 4
+        },
+        {
+          "marks": 84,
+          "student_id": 2
+        }
+      ],
+      "expected_rows": [
+        {
+          "name": "Asha",
+          "marks": 91
+        },
+        {
+          "name": "Meera",
+          "marks": 89
+        },
+        {
+          "name": "Ravi",
+          "marks": 84
+        }
+      ],
+      "strict_result_match": false,
+      "execution_accurate": true,
+      "prompt_tokens": 592,
+      "eval_tokens": 28,
+      "inference_s": 14.38,
+      "total_s": 14.795,
+      "error_category": null,
+      "message": null
+    },
+    {
+      "example": "D",
+      "language": "mixed",
+      "original_question": "మార్కుల ఆధారంగా top 3 students చూపించు.",
+      "detected_language": "mixed",
+      "response_language": "mixed",
+      "normalized_query": "show top 3 students by marks.",
+      "query_ir": {
+        "metadata": {
+          "original_question": "show top 3 students by marks.",
+          "normalized_question": "show top 3 students by marks.",
+          "primary_intent": "ranking",
+          "intents": [
+            "ranking",
+            "sort"
+          ],
+          "workspace_id": "stu_ws",
+          "complexity": "ranking",
+          "requires_clarification": false,
+          "clarification_type": null,
+          "clarification_reasons": []
+        },
+        "tables": {
+          "required_tables": [
+            "dataset"
+          ],
+          "table_aliases": {
+            "dataset": "dataset"
+          },
+          "intermediate_tables": [],
+          "approved_paths": [],
+          "join_predicates": []
+        },
+        "projection": {
+          "items": [
+            {
+              "table": "dataset",
+              "column": "marks",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "explicit",
+              "confidence": 1.0
+            },
+            {
+              "table": "dataset",
+              "column": "student_id",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "explicit",
+              "confidence": 0.69
+            }
+          ],
+          "distinct": false,
+          "explicit": true
+        },
+        "conditions": null,
+        "date_expressions": {
+          "filters": [],
+          "temporal_grouping": null
+        },
+        "aggregation": {
+          "items": [],
+          "multi_table_risk": false
+        },
+        "grouping": {
+          "group_by": [],
+          "having": []
+        },
+        "ordering": [
+          {
+            "table": "dataset",
+            "column": "marks",
+            "direction": "DESC",
+            "priority": 1,
+            "aggregate_function": null,
+            "provenance": "explicit"
+          }
+        ],
+        "limiting": {
+          "limit": 3,
+          "offset": null,
+          "is_top_n": true,
+          "tie_ambiguous": false,
+          "provenance": "explicit"
+        },
+        "subqueries": [],
+        "confidence": [],
+        "warnings": []
+      },
+      "ir_equivalent_to_en": true,
+      "success": true,
+      "generated_sql": "SELECT dataset.marks, dataset.student_id\nFROM dataset\nORDER BY dataset.marks DESC\nLIMIT 3;",
+      "deterministic_repair_used": false,
+      "validations": {
+        "syntax_valid": true,
+        "schema_valid": true,
+        "consistency_valid": true,
+        "gate_accepted": true
+      },
+      "actual_rows": [
+        {
+          "marks": 91,
+          "student_id": 1
+        },
+        {
+          "marks": 89,
+          "student_id": 4
+        },
+        {
+          "marks": 84,
+          "student_id": 2
+        }
+      ],
+      "expected_rows": [
+        {
+          "name": "Asha",
+          "marks": 91
+        },
+        {
+          "name": "Meera",
+          "marks": 89
+        },
+        {
+          "name": "Ravi",
+          "marks": 84
+        }
+      ],
+      "strict_result_match": false,
+      "execution_accurate": true,
+      "prompt_tokens": 592,
+      "eval_tokens": 28,
+      "inference_s": 15.615,
+      "total_s": 16.175,
+      "error_category": null,
+      "message": null
+    },
+    {
+      "example": "D",
+      "language": "transliterated_te",
+      "original_question": "markulu adharanga modati moodu vidyarthulu chupinchu.",
+      "detected_language": "transliterated_te",
+      "response_language": "te",
+      "normalized_query": "show top 3 students by marks.",
+      "query_ir": {
+        "metadata": {
+          "original_question": "show top 3 students by marks.",
+          "normalized_question": "show top 3 students by marks.",
+          "primary_intent": "ranking",
+          "intents": [
+            "ranking",
+            "sort"
+          ],
+          "workspace_id": "stu_ws",
+          "complexity": "ranking",
+          "requires_clarification": false,
+          "clarification_type": null,
+          "clarification_reasons": []
+        },
+        "tables": {
+          "required_tables": [
+            "dataset"
+          ],
+          "table_aliases": {
+            "dataset": "dataset"
+          },
+          "intermediate_tables": [],
+          "approved_paths": [],
+          "join_predicates": []
+        },
+        "projection": {
+          "items": [
+            {
+              "table": "dataset",
+              "column": "marks",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "explicit",
+              "confidence": 1.0
+            },
+            {
+              "table": "dataset",
+              "column": "student_id",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "explicit",
+              "confidence": 0.69
+            }
+          ],
+          "distinct": false,
+          "explicit": true
+        },
+        "conditions": null,
+        "date_expressions": {
+          "filters": [],
+          "temporal_grouping": null
+        },
+        "aggregation": {
+          "items": [],
+          "multi_table_risk": false
+        },
+        "grouping": {
+          "group_by": [],
+          "having": []
+        },
+        "ordering": [
+          {
+            "table": "dataset",
+            "column": "marks",
+            "direction": "DESC",
+            "priority": 1,
+            "aggregate_function": null,
+            "provenance": "explicit"
+          }
+        ],
+        "limiting": {
+          "limit": 3,
+          "offset": null,
+          "is_top_n": true,
+          "tie_ambiguous": false,
+          "provenance": "explicit"
+        },
+        "subqueries": [],
+        "confidence": [],
+        "warnings": []
+      },
+      "ir_equivalent_to_en": true,
+      "success": true,
+      "generated_sql": "SELECT dataset.marks, dataset.student_id \nFROM dataset \nORDER BY dataset.marks DESC \nLIMIT 3;",
+      "deterministic_repair_used": false,
+      "validations": {
+        "syntax_valid": true,
+        "schema_valid": true,
+        "consistency_valid": true,
+        "gate_accepted": true
+      },
+      "actual_rows": [
+        {
+          "marks": 91,
+          "student_id": 1
+        },
+        {
+          "marks": 89,
+          "student_id": 4
+        },
+        {
+          "marks": 84,
+          "student_id": 2
+        }
+      ],
+      "expected_rows": [
+        {
+          "name": "Asha",
+          "marks": 91
+        },
+        {
+          "name": "Meera",
+          "marks": 89
+        },
+        {
+          "name": "Ravi",
+          "marks": 84
+        }
+      ],
+      "strict_result_match": false,
+      "execution_accurate": true,
+      "prompt_tokens": 594,
+      "eval_tokens": 28,
+      "inference_s": 51.854,
+      "total_s": 52.166,
+      "error_category": null,
+      "message": null
+    },
+    {
+      "example": "E",
+      "language": "en",
+      "original_question": "Show customers along with their orders.",
+      "detected_language": "en",
+      "response_language": "en",
+      "normalized_query": "Show customers along with their orders.",
+      "query_ir": {
+        "metadata": {
+          "original_question": "Show customers along with their orders.",
+          "normalized_question": "Show customers along with their orders.",
+          "primary_intent": "filter",
+          "intents": [
+            "filter",
+            "join"
+          ],
+          "workspace_id": "ecom_ws",
+          "complexity": "multi_table",
+          "requires_clarification": false,
+          "clarification_type": null,
+          "clarification_reasons": []
+        },
+        "tables": {
+          "required_tables": [
+            "customers",
+            "orders"
+          ],
+          "table_aliases": {
+            "customers": "customers",
+            "orders": "orders"
+          },
+          "intermediate_tables": [],
+          "approved_paths": [
+            {
+              "relationship_id": "rel_4428bc57ebad",
+              "workspace_id": "ecom_ws",
+              "source_table": "customers",
+              "source_column": "customer_id",
+              "target_table": "orders",
+              "target_column": "customer_id",
+              "relationship_type": "inferred_candidate",
+              "cardinality": "one-to-one",
+              "status": "confirmed",
+              "confidence_score": 1.0,
+              "schema_fingerprint": "d712af5b863404aa",
+              "source_table_fingerprint": "a1e69364cd1d2eb5",
+              "target_table_fingerprint": "79d772d9bc2d7d55",
+              "confirmed_at": "2026-12-22T14:10:29.460459+00:00",
+              "rejected_at": null,
+              "updated_at": "2026-12-22T14:18:53.024246+00:00",
+              "evidence": [
+                "Exact normalized column name match ('customer_id' vs 'customer_id').",
+                "Compatible types (BIGINT <-> BIGINT, score=1.00).",
+                "Exact overlap=1.000 (4 distinct matches); case-folded overlap=1.000.",
+                "Referenced uniqueness=1.000, cardinality=one-to-one."
+              ],
+              "score_breakdown": {
+                "name_similarity": 1.0,
+                "type_compatibility": 1.0,
+                "exact_overlap": 1.0,
+                "normalized_overlap": 1.0,
+                "referenced_uniqueness": 1.0,
+                "cardinality_consistency": 1.0,
+                "null_health": 1.0,
+                "final_heuristic_score": 1.0
+              },
+              "source_columns": [
+                "customer_id"
+              ],
+              "target_columns": [
+                "customer_id"
+              ],
+              "is_composite": false,
+              "is_self_referential": false,
+              "exact_overlap_ratio": 1.0,
+              "normalized_overlap_ratio": 1.0,
+              "case_mismatch_only": false,
+              "requires_transformation_review": false,
+              "confidence_level": "high",
+              "left_table": "customers",
+              "left_column": "customer_id",
+              "right_table": "orders",
+              "right_column": "customer_id",
+              "verified": true,
+              "confidence": "high"
+            }
+          ],
+          "join_predicates": [
+            {
+              "relationship_id": "rel_4428bc57ebad",
+              "source_table": "customers",
+              "source_columns": [
+                "customer_id"
+              ],
+              "target_table": "orders",
+              "target_columns": [
+                "customer_id"
+              ],
+              "on": "customers.customer_id = orders.customer_id",
+              "status": "confirmed"
+            }
+          ]
+        },
+        "projection": {
+          "items": [],
+          "distinct": false,
+          "explicit": false
+        },
+        "conditions": null,
+        "date_expressions": {
+          "filters": [],
+          "temporal_grouping": null
+        },
+        "aggregation": {
+          "items": [],
+          "multi_table_risk": false
+        },
+        "grouping": {
+          "group_by": [],
+          "having": []
+        },
+        "ordering": [],
+        "limiting": null,
+        "subqueries": [],
+        "confidence": [],
+        "warnings": [
+          "No explicit schema column name was found; infer requested output fields cautiously and ask for clarification if ambiguous."
+        ]
+      },
+      "ir_equivalent_to_en": true,
+      "success": true,
+      "generated_sql": "SELECT *\nFROM customers\nJOIN orders ON customers.customer_id = orders.customer_id\nWHERE city = 'Visakhapatnam';",
+      "deterministic_repair_used": false,
+      "validations": {
+        "syntax_valid": true,
+        "schema_valid": true,
+        "consistency_valid": true,
+        "gate_accepted": true
+      },
+      "actual_rows": [
+        {
+          "customer_id": 1,
+          "customer_name": "Ananya",
+          "city": "Visakhapatnam",
+          "order_id": 101,
+          "total_amount": 3200
+        },
+        {
+          "customer_id": 3,
+          "customer_name": "Lakshmi",
+          "city": "Visakhapatnam",
+          "order_id": 103,
+          "total_amount": 4500
+        }
+      ],
+      "expected_rows": [
+        {
+          "customer_name": "Ananya",
+          "total_amount": 3200
+        },
+        {
+          "customer_name": "Kiran",
+          "total_amount": 1800
+        },
+        {
+          "customer_name": "Lakshmi",
+          "total_amount": 4500
+        },
+        {
+          "customer_name": "Suresh",
+          "total_amount": 900
+        }
+      ],
+      "strict_result_match": false,
+      "execution_accurate": false,
+      "prompt_tokens": 672,
+      "eval_tokens": 30,
+      "inference_s": 17.555,
+      "total_s": 18.038,
+      "error_category": null,
+      "message": null
+    },
+    {
+      "example": "E",
+      "language": "te",
+      "original_question": "కస్టమర్లతో పాటు వారి ఆర్డర్లను చూపించు.",
+      "detected_language": "te",
+      "response_language": "te",
+      "normalized_query": "show customer పాటు వారి order.",
+      "query_ir": {
+        "metadata": {
+          "original_question": "show customer పాటు వారి order.",
+          "normalized_question": "show customer పాటు వారి order.",
+          "primary_intent": "lookup",
+          "intents": [
+            "lookup"
+          ],
+          "workspace_id": "ecom_ws",
+          "complexity": "multi_table",
+          "requires_clarification": false,
+          "clarification_type": null,
+          "clarification_reasons": []
+        },
+        "tables": {
+          "required_tables": [
+            "customers",
+            "orders"
+          ],
+          "table_aliases": {
+            "customers": "customers",
+            "orders": "orders"
+          },
+          "intermediate_tables": [],
+          "approved_paths": [
+            {
+              "relationship_id": "rel_4428bc57ebad",
+              "workspace_id": "ecom_ws",
+              "source_table": "customers",
+              "source_column": "customer_id",
+              "target_table": "orders",
+              "target_column": "customer_id",
+              "relationship_type": "inferred_candidate",
+              "cardinality": "one-to-one",
+              "status": "confirmed",
+              "confidence_score": 1.0,
+              "schema_fingerprint": "d712af5b863404aa",
+              "source_table_fingerprint": "a1e69364cd1d2eb5",
+              "target_table_fingerprint": "79d772d9bc2d7d55",
+              "confirmed_at": "2026-12-22T14:10:29.460459+00:00",
+              "rejected_at": null,
+              "updated_at": "2026-12-22T14:19:11.061856+00:00",
+              "evidence": [
+                "Exact normalized column name match ('customer_id' vs 'customer_id').",
+                "Compatible types (BIGINT <-> BIGINT, score=1.00).",
+                "Exact overlap=1.000 (4 distinct matches); case-folded overlap=1.000.",
+                "Referenced uniqueness=1.000, cardinality=one-to-one."
+              ],
+              "score_breakdown": {
+                "name_similarity": 1.0,
+                "type_compatibility": 1.0,
+                "exact_overlap": 1.0,
+                "normalized_overlap": 1.0,
+                "referenced_uniqueness": 1.0,
+                "cardinality_consistency": 1.0,
+                "null_health": 1.0,
+                "final_heuristic_score": 1.0
+              },
+              "source_columns": [
+                "customer_id"
+              ],
+              "target_columns": [
+                "customer_id"
+              ],
+              "is_composite": false,
+              "is_self_referential": false,
+              "exact_overlap_ratio": 1.0,
+              "normalized_overlap_ratio": 1.0,
+              "case_mismatch_only": false,
+              "requires_transformation_review": false,
+              "confidence_level": "high",
+              "left_table": "customers",
+              "left_column": "customer_id",
+              "right_table": "orders",
+              "right_column": "customer_id",
+              "verified": true,
+              "confidence": "high"
+            }
+          ],
+          "join_predicates": [
+            {
+              "relationship_id": "rel_4428bc57ebad",
+              "source_table": "customers",
+              "source_columns": [
+                "customer_id"
+              ],
+              "target_table": "orders",
+              "target_columns": [
+                "customer_id"
+              ],
+              "on": "customers.customer_id = orders.customer_id",
+              "status": "confirmed"
+            }
+          ]
+        },
+        "projection": {
+          "items": [],
+          "distinct": false,
+          "explicit": false
+        },
+        "conditions": null,
+        "date_expressions": {
+          "filters": [],
+          "temporal_grouping": null
+        },
+        "aggregation": {
+          "items": [],
+          "multi_table_risk": false
+        },
+        "grouping": {
+          "group_by": [],
+          "having": []
+        },
+        "ordering": [],
+        "limiting": null,
+        "subqueries": [],
+        "confidence": [],
+        "warnings": [
+          "No explicit schema column name was found; infer requested output fields cautiously and ask for clarification if ambiguous."
+        ]
+      },
+      "ir_equivalent_to_en": true,
+      "success": true,
+      "generated_sql": "SELECT *\nFROM customers\nJOIN orders ON customers.customer_id = orders.customer_id\nWHERE customers.customer_id = orders.customer_id;",
+      "deterministic_repair_used": false,
+      "validations": {
+        "syntax_valid": true,
+        "schema_valid": true,
+        "consistency_valid": true,
+        "gate_accepted": true
+      },
+      "actual_rows": [
+        {
+          "customer_id": 1,
+          "customer_name": "Ananya",
+          "city": "Visakhapatnam",
+          "order_id": 101,
+          "total_amount": 3200
+        },
+        {
+          "customer_id": 2,
+          "customer_name": "Kiran",
+          "city": "Hyderabad",
+          "order_id": 102,
+          "total_amount": 1800
+        },
+        {
+          "customer_id": 3,
+          "customer_name": "Lakshmi",
+          "city": "Visakhapatnam",
+          "order_id": 103,
+          "total_amount": 4500
+        },
+        {
+          "customer_id": 4,
+          "customer_name": "Suresh",
+          "city": "Vijayawada",
+          "order_id": 104,
+          "total_amount": 900
+        }
+      ],
+      "expected_rows": [
+        {
+          "customer_name": "Ananya",
+          "total_amount": 3200
+        },
+        {
+          "customer_name": "Kiran",
+          "total_amount": 1800
+        },
+        {
+          "customer_name": "Lakshmi",
+          "total_amount": 4500
+        },
+        {
+          "customer_name": "Suresh",
+          "total_amount": 900
+        }
+      ],
+      "strict_result_match": true,
+      "execution_accurate": true,
+      "prompt_tokens": 599,
+      "eval_tokens": 30,
+      "inference_s": 16.586,
+      "total_s": 17.112,
+      "error_category": null,
+      "message": null
+    },
+    {
+      "example": "E",
+      "language": "mixed",
+      "original_question": "customers తో పాటు their orders చూపించు.",
+      "detected_language": "mixed",
+      "response_language": "mixed",
+      "normalized_query": "show customers along with their orders.",
+      "query_ir": {
+        "metadata": {
+          "original_question": "show customers along with their orders.",
+          "normalized_question": "show customers along with their orders.",
+          "primary_intent": "filter",
+          "intents": [
+            "filter",
+            "join"
+          ],
+          "workspace_id": "ecom_ws",
+          "complexity": "multi_table",
+          "requires_clarification": false,
+          "clarification_type": null,
+          "clarification_reasons": []
+        },
+        "tables": {
+          "required_tables": [
+            "customers",
+            "orders"
+          ],
+          "table_aliases": {
+            "customers": "customers",
+            "orders": "orders"
+          },
+          "intermediate_tables": [],
+          "approved_paths": [
+            {
+              "relationship_id": "rel_4428bc57ebad",
+              "workspace_id": "ecom_ws",
+              "source_table": "customers",
+              "source_column": "customer_id",
+              "target_table": "orders",
+              "target_column": "customer_id",
+              "relationship_type": "inferred_candidate",
+              "cardinality": "one-to-one",
+              "status": "confirmed",
+              "confidence_score": 1.0,
+              "schema_fingerprint": "d712af5b863404aa",
+              "source_table_fingerprint": "a1e69364cd1d2eb5",
+              "target_table_fingerprint": "79d772d9bc2d7d55",
+              "confirmed_at": "2026-12-22T14:10:29.460459+00:00",
+              "rejected_at": null,
+              "updated_at": "2026-12-22T14:19:28.255691+00:00",
+              "evidence": [
+                "Exact normalized column name match ('customer_id' vs 'customer_id').",
+                "Compatible types (BIGINT <-> BIGINT, score=1.00).",
+                "Exact overlap=1.000 (4 distinct matches); case-folded overlap=1.000.",
+                "Referenced uniqueness=1.000, cardinality=one-to-one."
+              ],
+              "score_breakdown": {
+                "name_similarity": 1.0,
+                "type_compatibility": 1.0,
+                "exact_overlap": 1.0,
+                "normalized_overlap": 1.0,
+                "referenced_uniqueness": 1.0,
+                "cardinality_consistency": 1.0,
+                "null_health": 1.0,
+                "final_heuristic_score": 1.0
+              },
+              "source_columns": [
+                "customer_id"
+              ],
+              "target_columns": [
+                "customer_id"
+              ],
+              "is_composite": false,
+              "is_self_referential": false,
+              "exact_overlap_ratio": 1.0,
+              "normalized_overlap_ratio": 1.0,
+              "case_mismatch_only": false,
+              "requires_transformation_review": false,
+              "confidence_level": "high",
+              "left_table": "customers",
+              "left_column": "customer_id",
+              "right_table": "orders",
+              "right_column": "customer_id",
+              "verified": true,
+              "confidence": "high"
+            }
+          ],
+          "join_predicates": [
+            {
+              "relationship_id": "rel_4428bc57ebad",
+              "source_table": "customers",
+              "source_columns": [
+                "customer_id"
+              ],
+              "target_table": "orders",
+              "target_columns": [
+                "customer_id"
+              ],
+              "on": "customers.customer_id = orders.customer_id",
+              "status": "confirmed"
+            }
+          ]
+        },
+        "projection": {
+          "items": [],
+          "distinct": false,
+          "explicit": false
+        },
+        "conditions": null,
+        "date_expressions": {
+          "filters": [],
+          "temporal_grouping": null
+        },
+        "aggregation": {
+          "items": [],
+          "multi_table_risk": false
+        },
+        "grouping": {
+          "group_by": [],
+          "having": []
+        },
+        "ordering": [],
+        "limiting": null,
+        "subqueries": [],
+        "confidence": [],
+        "warnings": [
+          "No explicit schema column name was found; infer requested output fields cautiously and ask for clarification if ambiguous."
+        ]
+      },
+      "ir_equivalent_to_en": true,
+      "success": true,
+      "generated_sql": "SELECT *\nFROM customers\nJOIN orders ON customers.customer_id = orders.customer_id;",
+      "deterministic_repair_used": false,
+      "validations": {
+        "syntax_valid": true,
+        "schema_valid": true,
+        "consistency_valid": true,
+        "gate_accepted": true
+      },
+      "actual_rows": [
+        {
+          "customer_id": 1,
+          "customer_name": "Ananya",
+          "city": "Visakhapatnam",
+          "order_id": 101,
+          "total_amount": 3200
+        },
+        {
+          "customer_id": 2,
+          "customer_name": "Kiran",
+          "city": "Hyderabad",
+          "order_id": 102,
+          "total_amount": 1800
+        },
+        {
+          "customer_id": 3,
+          "customer_name": "Lakshmi",
+          "city": "Visakhapatnam",
+          "order_id": 103,
+          "total_amount": 4500
+        },
+        {
+          "customer_id": 4,
+          "customer_name": "Suresh",
+          "city": "Vijayawada",
+          "order_id": 104,
+          "total_amount": 900
+        }
+      ],
+      "expected_rows": [
+        {
+          "customer_name": "Ananya",
+          "total_amount": 3200
+        },
+        {
+          "customer_name": "Kiran",
+          "total_amount": 1800
+        },
+        {
+          "customer_name": "Lakshmi",
+          "total_amount": 4500
+        },
+        {
+          "customer_name": "Suresh",
+          "total_amount": 900
+        }
+      ],
+      "strict_result_match": true,
+      "execution_accurate": true,
+      "prompt_tokens": 731,
+      "eval_tokens": 21,
+      "inference_s": 28.578,
+      "total_s": 33.263,
+      "error_category": null,
+      "message": null
+    },
+    {
+      "example": "E",
+      "language": "transliterated_te",
+      "original_question": "kustomarlu mariyu orders chupinchu.",
+      "detected_language": "transliterated_te",
+      "response_language": "te",
+      "normalized_query": "show customers and orders.",
+      "query_ir": {
+        "metadata": {
+          "original_question": "show customers and orders.",
+          "normalized_question": "show customers and orders.",
+          "primary_intent": "lookup",
+          "intents": [
+            "lookup"
+          ],
+          "workspace_id": "ecom_ws",
+          "complexity": "multi_table",
+          "requires_clarification": false,
+          "clarification_type": null,
+          "clarification_reasons": []
+        },
+        "tables": {
+          "required_tables": [
+            "customers",
+            "orders"
+          ],
+          "table_aliases": {
+            "customers": "customers",
+            "orders": "orders"
+          },
+          "intermediate_tables": [],
+          "approved_paths": [
+            {
+              "relationship_id": "rel_4428bc57ebad",
+              "workspace_id": "ecom_ws",
+              "source_table": "customers",
+              "source_column": "customer_id",
+              "target_table": "orders",
+              "target_column": "customer_id",
+              "relationship_type": "inferred_candidate",
+              "cardinality": "one-to-one",
+              "status": "confirmed",
+              "confidence_score": 1.0,
+              "schema_fingerprint": "d712af5b863404aa",
+              "source_table_fingerprint": "a1e69364cd1d2eb5",
+              "target_table_fingerprint": "79d772d9bc2d7d55",
+              "confirmed_at": "2026-12-22T14:10:29.460459+00:00",
+              "rejected_at": null,
+              "updated_at": "2026-12-22T14:20:04.911134+00:00",
+              "evidence": [
+                "Exact normalized column name match ('customer_id' vs 'customer_id').",
+                "Compatible types (BIGINT <-> BIGINT, score=1.00).",
+                "Exact overlap=1.000 (4 distinct matches); case-folded overlap=1.000.",
+                "Referenced uniqueness=1.000, cardinality=one-to-one."
+              ],
+              "score_breakdown": {
+                "name_similarity": 1.0,
+                "type_compatibility": 1.0,
+                "exact_overlap": 1.0,
+                "normalized_overlap": 1.0,
+                "referenced_uniqueness": 1.0,
+                "cardinality_consistency": 1.0,
+                "null_health": 1.0,
+                "final_heuristic_score": 1.0
+              },
+              "source_columns": [
+                "customer_id"
+              ],
+              "target_columns": [
+                "customer_id"
+              ],
+              "is_composite": false,
+              "is_self_referential": false,
+              "exact_overlap_ratio": 1.0,
+              "normalized_overlap_ratio": 1.0,
+              "case_mismatch_only": false,
+              "requires_transformation_review": false,
+              "confidence_level": "high",
+              "left_table": "customers",
+              "left_column": "customer_id",
+              "right_table": "orders",
+              "right_column": "customer_id",
+              "verified": true,
+              "confidence": "high"
+            }
+          ],
+          "join_predicates": [
+            {
+              "relationship_id": "rel_4428bc57ebad",
+              "source_table": "customers",
+              "source_columns": [
+                "customer_id"
+              ],
+              "target_table": "orders",
+              "target_columns": [
+                "customer_id"
+              ],
+              "on": "customers.customer_id = orders.customer_id",
+              "status": "confirmed"
+            }
+          ]
+        },
+        "projection": {
+          "items": [],
+          "distinct": false,
+          "explicit": false
+        },
+        "conditions": null,
+        "date_expressions": {
+          "filters": [],
+          "temporal_grouping": null
+        },
+        "aggregation": {
+          "items": [],
+          "multi_table_risk": false
+        },
+        "grouping": {
+          "group_by": [],
+          "having": []
+        },
+        "ordering": [],
+        "limiting": null,
+        "subqueries": [],
+        "confidence": [],
+        "warnings": [
+          "No explicit schema column name was found; infer requested output fields cautiously and ask for clarification if ambiguous."
+        ]
+      },
+      "ir_equivalent_to_en": true,
+      "success": true,
+      "generated_sql": "SELECT *\nFROM customers\nJOIN orders ON customers.customer_id = orders.customer_id;",
+      "deterministic_repair_used": false,
+      "validations": {
+        "syntax_valid": true,
+        "schema_valid": true,
+        "consistency_valid": true,
+        "gate_accepted": true
+      },
+      "actual_rows": [
+        {
+          "customer_id": 1,
+          "customer_name": "Ananya",
+          "city": "Visakhapatnam",
+          "order_id": 101,
+          "total_amount": 3200
+        },
+        {
+          "customer_id": 2,
+          "customer_name": "Kiran",
+          "city": "Hyderabad",
+          "order_id": 102,
+          "total_amount": 1800
+        },
+        {
+          "customer_id": 3,
+          "customer_name": "Lakshmi",
+          "city": "Visakhapatnam",
+          "order_id": 103,
+          "total_amount": 4500
+        },
+        {
+          "customer_id": 4,
+          "customer_name": "Suresh",
+          "city": "Vijayawada",
+          "order_id": 104,
+          "total_amount": 900
+        }
+      ],
+      "expected_rows": [
+        {
+          "customer_name": "Ananya",
+          "total_amount": 3200
+        },
+        {
+          "customer_name": "Kiran",
+          "total_amount": 1800
+        },
+        {
+          "customer_name": "Lakshmi",
+          "total_amount": 4500
+        },
+        {
+          "customer_name": "Suresh",
+          "total_amount": 900
+        }
+      ],
+      "strict_result_match": true,
+      "execution_accurate": true,
+      "prompt_tokens": 587,
+      "eval_tokens": 21,
+      "inference_s": 27.973,
+      "total_s": 35.286,
+      "error_category": null,
+      "message": null
+    },
+    {
+      "example": "F",
+      "language": "en",
+      "original_question": "Show regions where total sales exceeds 10000.",
+      "detected_language": "en",
+      "response_language": "en",
+      "normalized_query": "Show regions where total sales exceeds 10000.",
+      "query_ir": {
+        "metadata": {
+          "original_question": "Show regions where total sales exceeds 10000.",
+          "normalized_question": "Show regions where total sales exceeds 10000.",
+          "primary_intent": "having",
+          "intents": [
+            "sum",
+            "having",
+            "filter"
+          ],
+          "workspace_id": "sales_ws",
+          "complexity": "grouped",
+          "requires_clarification": false,
+          "clarification_type": null,
+          "clarification_reasons": []
+        },
+        "tables": {
+          "required_tables": [
+            "dataset"
+          ],
+          "table_aliases": {
+            "dataset": "dataset"
+          },
+          "intermediate_tables": [],
+          "approved_paths": [],
+          "join_predicates": []
+        },
+        "projection": {
+          "items": [
+            {
+              "table": "dataset",
+              "column": "region",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "inferred",
+              "confidence": 1.0
+            }
+          ],
+          "distinct": false,
+          "explicit": true
+        },
+        "conditions": null,
+        "date_expressions": {
+          "filters": [],
+          "temporal_grouping": null
+        },
+        "aggregation": {
+          "items": [],
+          "multi_table_risk": false
+        },
+        "grouping": {
+          "group_by": [
+            {
+              "table": "dataset",
+              "column": "region",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "inferred",
+              "confidence": 1.0
+            }
+          ],
+          "having": [
+            {
+              "function": "SUM",
+              "table": "dataset",
+              "column": "sales",
+              "operator": ">",
+              "value": 10000,
+              "value_end": null,
+              "provenance": "explicit"
+            }
+          ]
+        },
+        "ordering": [],
+        "limiting": null,
+        "subqueries": [],
+        "confidence": [],
+        "warnings": []
+      },
+      "ir_equivalent_to_en": true,
+      "success": true,
+      "generated_sql": "SELECT region \nFROM dataset \nGROUP BY region \nHAVING SUM(sales) > 10000;",
+      "deterministic_repair_used": false,
+      "validations": {
+        "syntax_valid": true,
+        "schema_valid": true,
+        "consistency_valid": true,
+        "gate_accepted": true
+      },
+      "actual_rows": [
+        {
+          "region": "South"
+        },
+        {
+          "region": "West"
+        }
+      ],
+      "expected_rows": [
+        {
+          "region": "South"
+        },
+        {
+          "region": "West"
+        }
+      ],
+      "strict_result_match": true,
+      "execution_accurate": true,
+      "prompt_tokens": 622,
+      "eval_tokens": 29,
+      "inference_s": 16.619,
+      "total_s": 17.167,
+      "error_category": null,
+      "message": null
+    },
+    {
+      "example": "F",
+      "language": "te",
+      "original_question": "మొత్తం అమ్మకాలు 10000 కంటే ఎక్కువ ఉన్న ప్రాంతాలను చూపించు.",
+      "detected_language": "te",
+      "response_language": "te",
+      "normalized_query": "show region where total sales is greater than 10000.",
+      "query_ir": {
+        "metadata": {
+          "original_question": "show region where total sales is greater than 10000.",
+          "normalized_question": "show region where total sales is greater than 10000.",
+          "primary_intent": "having",
+          "intents": [
+            "sum",
+            "having",
+            "filter"
+          ],
+          "workspace_id": "sales_ws",
+          "complexity": "grouped",
+          "requires_clarification": false,
+          "clarification_type": null,
+          "clarification_reasons": []
+        },
+        "tables": {
+          "required_tables": [
+            "dataset"
+          ],
+          "table_aliases": {
+            "dataset": "dataset"
+          },
+          "intermediate_tables": [],
+          "approved_paths": [],
+          "join_predicates": []
+        },
+        "projection": {
+          "items": [
+            {
+              "table": "dataset",
+              "column": "region",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "inferred",
+              "confidence": 1.0
+            }
+          ],
+          "distinct": false,
+          "explicit": true
+        },
+        "conditions": null,
+        "date_expressions": {
+          "filters": [],
+          "temporal_grouping": null
+        },
+        "aggregation": {
+          "items": [],
+          "multi_table_risk": false
+        },
+        "grouping": {
+          "group_by": [
+            {
+              "table": "dataset",
+              "column": "region",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "inferred",
+              "confidence": 1.0
+            }
+          ],
+          "having": [
+            {
+              "function": "SUM",
+              "table": "dataset",
+              "column": "sales",
+              "operator": ">",
+              "value": 10000,
+              "value_end": null,
+              "provenance": "explicit"
+            }
+          ]
+        },
+        "ordering": [],
+        "limiting": null,
+        "subqueries": [],
+        "confidence": [],
+        "warnings": []
+      },
+      "ir_equivalent_to_en": true,
+      "success": true,
+      "generated_sql": "SELECT region \nFROM dataset \nGROUP BY region \nHAVING SUM(sales) > 10000;",
+      "deterministic_repair_used": false,
+      "validations": {
+        "syntax_valid": true,
+        "schema_valid": true,
+        "consistency_valid": true,
+        "gate_accepted": true
+      },
+      "actual_rows": [
+        {
+          "region": "South"
+        },
+        {
+          "region": "West"
+        }
+      ],
+      "expected_rows": [
+        {
+          "region": "South"
+        },
+        {
+          "region": "West"
+        }
+      ],
+      "strict_result_match": true,
+      "execution_accurate": true,
+      "prompt_tokens": 629,
+      "eval_tokens": 29,
+      "inference_s": 16.372,
+      "total_s": 16.711,
+      "error_category": null,
+      "message": null
+    },
+    {
+      "example": "F",
+      "language": "mixed",
+      "original_question": "total sales 10000 కంటే ఎక్కువ ఉన్న regions చూపించు.",
+      "detected_language": "mixed",
+      "response_language": "mixed",
+      "normalized_query": "show regions where total sales is greater than 10000.",
+      "query_ir": {
+        "metadata": {
+          "original_question": "show regions where total sales is greater than 10000.",
+          "normalized_question": "show regions where total sales is greater than 10000.",
+          "primary_intent": "having",
+          "intents": [
+            "sum",
+            "having",
+            "filter"
+          ],
+          "workspace_id": "sales_ws",
+          "complexity": "grouped",
+          "requires_clarification": false,
+          "clarification_type": null,
+          "clarification_reasons": []
+        },
+        "tables": {
+          "required_tables": [
+            "dataset"
+          ],
+          "table_aliases": {
+            "dataset": "dataset"
+          },
+          "intermediate_tables": [],
+          "approved_paths": [],
+          "join_predicates": []
+        },
+        "projection": {
+          "items": [
+            {
+              "table": "dataset",
+              "column": "region",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "inferred",
+              "confidence": 1.0
+            }
+          ],
+          "distinct": false,
+          "explicit": true
+        },
+        "conditions": null,
+        "date_expressions": {
+          "filters": [],
+          "temporal_grouping": null
+        },
+        "aggregation": {
+          "items": [],
+          "multi_table_risk": false
+        },
+        "grouping": {
+          "group_by": [
+            {
+              "table": "dataset",
+              "column": "region",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "inferred",
+              "confidence": 1.0
+            }
+          ],
+          "having": [
+            {
+              "function": "SUM",
+              "table": "dataset",
+              "column": "sales",
+              "operator": ">",
+              "value": 10000,
+              "value_end": null,
+              "provenance": "explicit"
+            }
+          ]
+        },
+        "ordering": [],
+        "limiting": null,
+        "subqueries": [],
+        "confidence": [],
+        "warnings": []
+      },
+      "ir_equivalent_to_en": true,
+      "success": true,
+      "generated_sql": "SELECT region, SUM(sales) AS total_sales\nFROM dataset\nGROUP BY region\nHAVING SUM(sales) > 10000;",
+      "deterministic_repair_used": false,
+      "validations": {
+        "syntax_valid": true,
+        "schema_valid": true,
+        "consistency_valid": true,
+        "gate_accepted": true
+      },
+      "actual_rows": [
+        {
+          "region": "South",
+          "total_sales": 13000
+        },
+        {
+          "region": "West",
+          "total_sales": 12000
+        }
+      ],
+      "expected_rows": [
+        {
+          "region": "South"
+        },
+        {
+          "region": "West"
+        }
+      ],
+      "strict_result_match": true,
+      "execution_accurate": true,
+      "prompt_tokens": 629,
+      "eval_tokens": 37,
+      "inference_s": 16.762,
+      "total_s": 17.118,
+      "error_category": null,
+      "message": null
+    },
+    {
+      "example": "F",
+      "language": "transliterated_te",
+      "original_question": "motham ammakalu 10000 kanna ekkuva unna pranthalu chupinchu.",
+      "detected_language": "transliterated_te",
+      "response_language": "te",
+      "normalized_query": "show region where total sales is greater than 10000.",
+      "query_ir": {
+        "metadata": {
+          "original_question": "show region where total sales is greater than 10000.",
+          "normalized_question": "show region where total sales is greater than 10000.",
+          "primary_intent": "having",
+          "intents": [
+            "sum",
+            "having",
+            "filter"
+          ],
+          "workspace_id": "sales_ws",
+          "complexity": "grouped",
+          "requires_clarification": false,
+          "clarification_type": null,
+          "clarification_reasons": []
+        },
+        "tables": {
+          "required_tables": [
+            "dataset"
+          ],
+          "table_aliases": {
+            "dataset": "dataset"
+          },
+          "intermediate_tables": [],
+          "approved_paths": [],
+          "join_predicates": []
+        },
+        "projection": {
+          "items": [
+            {
+              "table": "dataset",
+              "column": "region",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "inferred",
+              "confidence": 1.0
+            }
+          ],
+          "distinct": false,
+          "explicit": true
+        },
+        "conditions": null,
+        "date_expressions": {
+          "filters": [],
+          "temporal_grouping": null
+        },
+        "aggregation": {
+          "items": [],
+          "multi_table_risk": false
+        },
+        "grouping": {
+          "group_by": [
+            {
+              "table": "dataset",
+              "column": "region",
+              "alias": null,
+              "expression_type": "column",
+              "provenance": "inferred",
+              "confidence": 1.0
+            }
+          ],
+          "having": [
+            {
+              "function": "SUM",
+              "table": "dataset",
+              "column": "sales",
+              "operator": ">",
+              "value": 10000,
+              "value_end": null,
+              "provenance": "explicit"
+            }
+          ]
+        },
+        "ordering": [],
+        "limiting": null,
+        "subqueries": [],
+        "confidence": [],
+        "warnings": []
+      },
+      "ir_equivalent_to_en": true,
+      "success": true,
+      "generated_sql": "SELECT region \nFROM dataset \nGROUP BY region \nHAVING SUM(sales) > 10000;",
+      "deterministic_repair_used": false,
+      "validations": {
+        "syntax_valid": true,
+        "schema_valid": true,
+        "consistency_valid": true,
+        "gate_accepted": true
+      },
+      "actual_rows": [
+        {
+          "region": "South"
+        },
+        {
+          "region": "West"
+        }
+      ],
+      "expected_rows": [
+        {
+          "region": "South"
+        },
+        {
+          "region": "West"
+        }
+      ],
+      "strict_result_match": true,
+      "execution_accurate": true,
+      "prompt_tokens": 631,
+      "eval_tokens": 29,
+      "inference_s": 48.538,
+      "total_s": 48.827,
+      "error_category": null,
+      "message": null
+    }
+  ],
+  "group2": [
+    {
+      "conversation": "conv1_students_cross_lingual",
+      "turns": [
+        {
+          "message": "Show students in CSE department.",
+          "expected_outcome": "exec",
+          "detected_language": "en",
+          "response_language": "en",
+          "normalized_query": "Show students in CSE department.",
+          "is_follow_up": false,
+          "patch_operations": [],
+          "success": true,
+          "needs_clarification": false,
+          "clarification_type": null,
+          "generated_sql": "SELECT \"dataset\".\"department\" FROM dataset WHERE department = 'CSE'",
+          "actual_rows": [
+            {
+              "department": "CSE"
+            },
+            {
+              "department": "CSE"
+            },
+            {
+              "department": "CSE"
+            }
+          ],
+          "expected_row_count": 3,
+          "turn_passed": true,
+          "total_s": 33.895
+        },
+        {
+          "message": "వాళ్ళలో 80 కంటే ఎక్కువ మార్కులు వచ్చిన వాళ్ళు చూపించు.",
+          "expected_outcome": "exec",
+          "detected_language": "te",
+          "response_language": "te",
+          "normalized_query": "show వాళ్ళలో marks greater than 80 with them.",
+          "is_follow_up": true,
+          "patch_operations": [
+            {
+              "operation": "add_filter",
+              "target": "dataset.marks",
+              "previous_value": {
+                "logical_operator": "AND",
+                "conditions": [
+                  {
+                    "column": "department",
+                    "operator": "=",
+                    "table": "dataset",
+                    "value": "CSE",
+                    "data_type": "text",
+                    "provenance": "explicit",
+                    "confidence": 1.0,
+                    "evidence": "Sample value match 'CSE' -> CSE"
+                  }
+                ],
+                "provenance": "explicit"
+              },
+              "new_value": {
+                "column": "marks",
+                "operator": ">",
+                "table": "dataset",
+                "value": 80,
+                "data_type": "integer",
+                "provenance": "explicit",
+                "confidence": 1.0,
+                "evidence": "Comparison: marks greater than 80"
+              },
+              "reason": "Added AND filter 'marks > 80'.",
+              "evidence": "show వాళ్ళలో marks greater than 80 with them.",
+              "confidence": 1.0,
+              "requires_confirmation": false
+            }
+          ],
+          "success": true,
+          "needs_clarification": false,
+          "clarification_type": null,
+          "generated_sql": "SELECT \"dataset\".\"department\", \"dataset\".\"student_id\" FROM \"dataset\" WHERE \"department\" = 'CSE' AND \"marks\" > 80",
+          "actual_rows": [
+            {
+              "department": "CSE",
+              "student_id": 1
+            },
+            {
+              "department": "CSE",
+              "student_id": 2
+            }
+          ],
+          "expected_row_count": 2,
+          "turn_passed": true,
+          "total_s": 59.137
+        },
+        {
+          "message": "వాళ్ళ సగటు మార్కులు ఎంత?",
+          "expected_outcome": "exec",
+          "detected_language": "te",
+          "response_language": "te",
+          "normalized_query": "వాళ్ళ average marks?",
+          "is_follow_up": true,
+          "patch_operations": [
+            {
+              "operation": "set_aggregation",
+              "target": "AVG(marks)",
+              "previous_value": [],
+              "new_value": [
+                {
+                  "function": "AVG",
+                  "table": "dataset",
+                  "column": "marks",
+                  "alias": "avg_marks",
+                  "distinct": false,
+                  "provenance": "explicit",
+                  "confidence": 1.0
+                }
+              ],
+              "reason": "Updated aggregation specification while preserving filtered population.",
+              "evidence": "వాళ్ళ average marks?",
+              "confidence": 1.0,
+              "requires_confirmation": false
+            }
+          ],
+          "success": true,
+          "needs_clarification": false,
+          "clarification_type": null,
+          "generated_sql": "SELECT AVG(marks) AS average_marks FROM dataset WHERE \"department\" = 'CSE' AND \"marks\" > 80",
+          "actual_rows": [
+            {
+              "average_marks": 87.5
+            }
+          ],
+          "expected_row_count": 1,
+          "turn_passed": true,
+          "total_s": 20.575
+        },
+        {
+          "message": "CSE బదులుగా ECE చూపించు.",
+          "expected_outcome": "exec",
+          "detected_language": "te",
+          "response_language": "te",
+          "normalized_query": "show instead of CSE, show ECE.",
+          "is_follow_up": true,
+          "patch_operations": [
+            {
+              "operation": "replace_filter",
+              "target": "dataset.department",
+              "previous_value": [
+                {
+                  "column": "department",
+                  "operator": "=",
+                  "table": "dataset",
+                  "value": "CSE",
+                  "data_type": "text",
+                  "provenance": "explicit",
+                  "confidence": 1.0,
+                  "evidence": "Sample value match 'CSE' -> CSE"
+                }
+              ],
+              "new_value": {
+                "column": "department",
+                "operator": "=",
+                "table": "dataset",
+                "value": "ECE",
+                "data_type": "text",
+                "provenance": "explicit",
+                "confidence": 1.0,
+                "evidence": "Sample value match 'ECE' -> ECE"
+              },
+              "reason": "Replaced filter on 'department'.",
+              "evidence": "show instead of CSE, show ECE.",
+              "confidence": 1.0,
+              "requires_confirmation": false
+            }
+          ],
+          "success": true,
+          "needs_clarification": false,
+          "clarification_type": null,
+          "generated_sql": "SELECT AVG(\"marks\") AS avg_marks FROM dataset WHERE \"department\" = 'ECE' AND \"marks\" > 80",
+          "actual_rows": [
+            {
+              "avg_marks": 89.0
+            }
+          ],
+          "expected_row_count": 1,
+          "turn_passed": true,
+          "total_s": 91.33
+        }
+      ]
+    },
+    {
+      "conversation": "conv2_customers_cross_lingual",
+      "turns": [
+        {
+          "message": "విశాఖపట్నంలో ఉన్న కస్టమర్లను చూపించు.",
+          "expected_outcome": "exec",
+          "detected_language": "te",
+          "response_language": "te",
+          "normalized_query": "show in Visakhapatnam with customer.",
+          "is_follow_up": false,
+          "patch_operations": [],
+          "success": true,
+          "needs_clarification": false,
+          "clarification_type": null,
+          "generated_sql": "SELECT *\nFROM customers\nWHERE city = 'Visakhapatnam';",
+          "actual_rows": [
+            {
+              "customer_id": 1,
+              "customer_name": "Ananya",
+              "city": "Visakhapatnam"
+            },
+            {
+              "customer_id": 3,
+              "customer_name": "Lakshmi",
+              "city": "Visakhapatnam"
+            }
+          ],
+          "expected_row_count": 2,
+          "turn_passed": true,
+          "total_s": 12.858
+        },
+        {
+          "message": "వారిలో ఎంత మంది ఉన్నారు?",
+          "expected_outcome": "exec",
+          "detected_language": "te",
+          "response_language": "te",
+          "normalized_query": "among them how many ఉన్నారు?",
+          "is_follow_up": true,
+          "patch_operations": [
+            {
+              "operation": "set_aggregation",
+              "target": "COUNT(*)",
+              "previous_value": [],
+              "new_value": [
+                {
+                  "function": "COUNT",
+                  "table": "customers",
+                  "column": "*",
+                  "alias": "total_count",
+                  "distinct": false,
+                  "provenance": "explicit",
+                  "confidence": 1.0
+                }
+              ],
+              "reason": "Updated aggregation specification while preserving filtered population.",
+              "evidence": "among them how many ఉన్నారు?",
+              "confidence": 1.0,
+              "requires_confirmation": false
+            }
+          ],
+          "success": true,
+          "needs_clarification": false,
+          "clarification_type": null,
+          "generated_sql": "SELECT COUNT(*) FROM customers WHERE \"city\" = 'Visakhapatnam'",
+          "actual_rows": [
+            {
+              "COUNT(*)": 2
+            }
+          ],
+          "expected_row_count": 1,
+          "turn_passed": true,
+          "total_s": 17.255
+        },
+        {
+          "message": "Show Hyderabad instead.",
+          "expected_outcome": "exec",
+          "detected_language": "en",
+          "response_language": "en",
+          "normalized_query": "Show Hyderabad instead.",
+          "is_follow_up": true,
+          "patch_operations": [
+            {
+              "operation": "replace_filter",
+              "target": "customers.city",
+              "previous_value": [
+                {
+                  "column": "city",
+                  "operator": "=",
+                  "table": "customers",
+                  "value": "Visakhapatnam",
+                  "data_type": "text",
+                  "provenance": "explicit",
+                  "confidence": 1.0,
+                  "evidence": "Sample value match 'Visakhapatnam' -> Visakhapatnam"
+                }
+              ],
+              "new_value": {
+                "column": "city",
+                "operator": "=",
+                "table": "customers",
+                "value": "Hyderabad",
+                "data_type": "text",
+                "provenance": "explicit",
+                "confidence": 1.0,
+                "evidence": "Sample value match 'Hyderabad' -> Hyderabad"
+              },
+              "reason": "Replaced filter on 'city'.",
+              "evidence": "Show Hyderabad instead.",
+              "confidence": 1.0,
+              "requires_confirmation": false
+            }
+          ],
+          "success": true,
+          "needs_clarification": false,
+          "clarification_type": null,
+          "generated_sql": "SELECT COUNT(*) FROM customers WHERE \"city\" = 'Hyderabad'",
+          "actual_rows": [
+            {
+              "COUNT(*)": 1
+            }
+          ],
+          "expected_row_count": 1,
+          "turn_passed": true,
+          "total_s": 26.598
+        },
+        {
+          "message": "Sort them by customer_name ascending.",
+          "expected_outcome": "clarification:ambiguous_reference",
+          "detected_language": null,
+          "response_language": null,
+          "normalized_query": null,
+          "is_follow_up": null,
+          "patch_operations": null,
+          "success": false,
+          "needs_clarification": true,
+          "clarification_type": "ambiguous_reference",
+          "generated_sql": null,
+          "actual_rows": [],
+          "expected_row_count": 0,
+          "turn_passed": true,
+          "total_s": 5.061
+        }
+      ]
+    }
+  ]
+}

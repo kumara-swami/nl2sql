@@ -1,0 +1,368 @@
+* {
+    box-sizing: border-box;
+}
+
+
+body {
+    margin: 0;
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    background: #f5f7fb;
+
+    color: #1f2937;
+}
+
+
+button,
+input,
+textarea {
+    font: inherit;
+}
+
+
+/* =========================
+   APPLICATION
+========================= */
+
+.app {
+    min-height: 100vh;
+}
+
+
+/* =========================
+   HEADER
+========================= */
+
+.header {
+    padding: 40px 20px;
+
+    text-align: center;
+
+    background: #111827;
+
+    color: white;
+}
+
+
+.header h1 {
+    margin: 0 0 10px;
+
+    font-size: 36px;
+}
+
+
+.header p {
+    margin: 0;
+
+    opacity: 0.8;
+
+    font-size: 17px;
+}
+
+
+/* =========================
+   MAIN CONTAINER
+========================= */
+
+.container {
+    width: min(1100px, 92%);
+
+    margin: 30px auto;
+}
+
+
+/* =========================
+   CARD
+========================= */
+
+.card {
+    background: white;
+
+    padding: 24px;
+
+    margin-bottom: 20px;
+
+    border-radius: 12px;
+
+    box-shadow:
+        0 4px 16px
+        rgba(0, 0, 0, 0.06);
+}
+
+
+.card h2 {
+    margin-top: 0;
+
+    margin-bottom: 18px;
+}
+
+
+/* =========================
+   FILE INPUT
+========================= */
+
+input[type="file"] {
+    display: block;
+
+    margin: 15px 0;
+}
+
+
+/* =========================
+   TEXTAREA
+========================= */
+
+textarea {
+    width: 100%;
+
+    resize: vertical;
+
+    padding: 14px;
+
+    border:
+        1px solid
+        #d1d5db;
+
+    border-radius: 8px;
+
+    outline: none;
+
+    min-height: 120px;
+}
+
+
+textarea:focus {
+    border-color: #2563eb;
+}
+
+
+/* =========================
+   BUTTON
+========================= */
+
+button {
+    margin-top: 15px;
+
+    padding: 11px 20px;
+
+    border: none;
+
+    border-radius: 8px;
+
+    background: #2563eb;
+
+    color: white;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        opacity 0.2s ease;
+}
+
+
+button:hover {
+    background: #1d4ed8;
+}
+
+
+button:disabled {
+    opacity: 0.6;
+
+    cursor: not-allowed;
+}
+
+
+/* =========================
+   GENERATED SQL
+========================= */
+
+.sql-block {
+    padding: 18px;
+
+    background: #111827;
+
+    color: #e5e7eb;
+
+    border-radius: 8px;
+
+    overflow-x: auto;
+
+    white-space: pre-wrap;
+
+    font-family:
+        Consolas,
+        Monaco,
+        "Courier New",
+        monospace;
+
+    line-height: 1.6;
+}
+
+
+/* =========================
+   RESULT TABLE
+========================= */
+
+.table-container {
+    overflow-x: auto;
+
+    max-height: 500px;
+
+    overflow-y: auto;
+}
+
+
+table {
+    width: 100%;
+
+    border-collapse: collapse;
+
+    margin-top: 15px;
+}
+
+
+th,
+td {
+    padding: 10px 12px;
+
+    border:
+        1px solid
+        #e5e7eb;
+
+    text-align: left;
+
+    white-space: nowrap;
+}
+
+
+th {
+    background: #f3f4f6;
+
+    font-weight: 600;
+
+    position: sticky;
+
+    top: 0;
+
+    z-index: 1;
+}
+
+
+/* =========================
+   ERROR
+========================= */
+
+.error {
+    color: #dc2626;
+
+    margin: 0;
+}
+
+
+/* =========================
+   VISUALIZATION
+========================= */
+
+.chart-container {
+    position: relative;
+
+    width: 100%;
+
+    height: 420px;
+
+    margin-top: 20px;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+}
+
+
+/* =========================
+   SINGLE VALUE RESULT
+========================= */
+
+.stat-card {
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    min-height: 180px;
+
+    padding: 30px;
+
+    border-radius: 12px;
+
+    background: #f3f4f6;
+
+    text-align: center;
+}
+
+
+.stat-label {
+    font-size: 18px;
+
+    color: #6b7280;
+
+    margin-bottom: 10px;
+}
+
+
+.stat-value {
+    font-size: 42px;
+
+    color: #111827;
+
+    line-height: 1;
+}
+
+
+/* =========================
+   RESPONSIVE DESIGN
+========================= */
+
+@media (max-width: 768px) {
+
+    .header {
+        padding: 30px 15px;
+    }
+
+
+    .header h1 {
+        font-size: 28px;
+    }
+
+
+    .container {
+        width: 94%;
+
+        margin: 20px auto;
+    }
+
+
+    .card {
+        padding: 18px;
+    }
+
+
+    .chart-container {
+        height: 320px;
+    }
+
+
+    .stat-value {
+        font-size: 36px;
+    }
+
+}
