@@ -285,10 +285,41 @@ class Phase22GenuineProcessRestartTests(unittest.TestCase):
 
             self.assertIsNotNone(proc2.poll())
 
+    def test_synthetic_legacy_default_database_bootstrapped_after_genuine_startup(self):
+        """Self-contained isolated verification of legacy default DB bootstrap without production data."""
+        with tempfile.TemporaryDirectory() as tmp:
+            staging = Path(tmp).resolve()
+            db_dir = staging / "databases"
+            db_dir.mkdir(parents=True, exist_ok=True)
+            staged_legacy = db_dir / "nl_to_sql.db"
+            with closing(sqlite3.connect(staged_legacy)) as conn:
+                conn.execute("CREATE TABLE hospital (id INTEGER PRIMARY KEY, name TEXT)")
+                conn.execute("INSERT INTO hospital VALUES (1, 'General')")
+                conn.execute("CREATE TABLE hospital_data_1 (id INTEGER PRIMARY KEY, dept TEXT)")
+                conn.execute("INSERT INTO hospital_data_1 VALUES (10, 'Cardiology')")
+                conn.commit()
+            before_sha = hashlib.sha256(staged_legacy.read_bytes()).hexdigest()
+
+            port = _free_port()
+            base = f"http://127.0.0.1:{port}"
+            proc = self._spawn_uvicorn(staging, port, cwd=staging)
+            try:
+                health = _wait_for_server(base)
+                self.assertTrue(health["database_loaded"])
+                self.assertTrue(health["schema_loaded"])
+                schema = httpx.get(f"{base}/schema").json()
+                self.assertEqual(sorted(schema["tables"]), ["hospital", "hospital_data_1"])
+                ds_list = httpx.get(f"{base}/datasets").json()["datasets"]
+                self.assertEqual(len(ds_list), 2)
+                after_sha = hashlib.sha256(staged_legacy.read_bytes()).hexdigest()
+                self.assertEqual(before_sha, after_sha)
+            finally:
+                self._stop_uvicorn(proc)
+
     def test_legacy_default_database_bootstrapped_after_genuine_startup(self):
         real_legacy = BACKEND_DIR / "databases" / "nl_to_sql.db"
-        if not real_legacy.exists():
-            self.skipTest("Production nl_to_sql.db not present")
+        if not real_legacy.exists() or real_legacy.stat().st_size == 0:
+            self.skipTest("Production nl_to_sql.db not present or empty (0 bytes)")
 
         with tempfile.TemporaryDirectory() as tmp:
             staging = Path(tmp).resolve()

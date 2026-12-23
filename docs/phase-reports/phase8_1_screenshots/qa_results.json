@@ -1,0 +1,279 @@
+{
+  "browser": "Microsoft Edge (channel='msedge')",
+  "viewports": {
+    "desktop_1440x900": {
+      "dashboard": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "overflow": false,
+        "nav_ms": 466.8
+      },
+      "workspaces": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "overflow": false,
+        "nav_ms": 461.8
+      },
+      "datasets": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "overflow": false,
+        "nav_ms": 474.4
+      },
+      "dataset_detail": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "overflow": false,
+        "nav_ms": 469.6
+      },
+      "schema": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "overflow": false,
+        "nav_ms": 460.8
+      },
+      "assistant": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "overflow": false,
+        "nav_ms": 474.9
+      },
+      "history": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "overflow": false,
+        "nav_ms": 470.0
+      },
+      "settings": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "overflow": false,
+        "nav_ms": 459.8
+      }
+    },
+    "laptop_1024x768": {
+      "dashboard": {
+        "scrollWidth": 1024,
+        "innerWidth": 1024,
+        "overflow": false
+      },
+      "workspaces": {
+        "scrollWidth": 1024,
+        "innerWidth": 1024,
+        "overflow": false
+      },
+      "datasets": {
+        "scrollWidth": 1024,
+        "innerWidth": 1024,
+        "overflow": false
+      },
+      "dataset_detail": {
+        "scrollWidth": 1024,
+        "innerWidth": 1024,
+        "overflow": false
+      },
+      "schema": {
+        "scrollWidth": 1024,
+        "innerWidth": 1024,
+        "overflow": false
+      },
+      "assistant": {
+        "scrollWidth": 1024,
+        "innerWidth": 1024,
+        "overflow": false
+      },
+      "history": {
+        "scrollWidth": 1024,
+        "innerWidth": 1024,
+        "overflow": false
+      },
+      "settings": {
+        "scrollWidth": 1024,
+        "innerWidth": 1024,
+        "overflow": false
+      }
+    },
+    "tablet_768x1024": {
+      "dashboard": {
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "overflow": false
+      },
+      "workspaces": {
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "overflow": false
+      },
+      "datasets": {
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "overflow": false
+      },
+      "dataset_detail": {
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "overflow": false
+      },
+      "schema": {
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "overflow": false
+      },
+      "assistant": {
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "overflow": false
+      },
+      "history": {
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "overflow": false
+      },
+      "settings": {
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "overflow": false
+      }
+    },
+    "mobile_390x844": {
+      "dashboard": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "overflow": false
+      },
+      "workspaces": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "overflow": false
+      },
+      "datasets": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "overflow": false
+      },
+      "dataset_detail": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "overflow": false
+      },
+      "schema": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "overflow": false
+      },
+      "assistant": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "overflow": false
+      },
+      "history": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "overflow": false
+      },
+      "settings": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "overflow": false
+      }
+    },
+    "small_mobile_360x800": {
+      "dashboard": {
+        "scrollWidth": 360,
+        "innerWidth": 360,
+        "overflow": false
+      },
+      "workspaces": {
+        "scrollWidth": 360,
+        "innerWidth": 360,
+        "overflow": false
+      },
+      "datasets": {
+        "scrollWidth": 360,
+        "innerWidth": 360,
+        "overflow": false
+      },
+      "dataset_detail": {
+        "scrollWidth": 360,
+        "innerWidth": 360,
+        "overflow": false
+      },
+      "schema": {
+        "scrollWidth": 360,
+        "innerWidth": 360,
+        "overflow": false
+      },
+      "assistant": {
+        "scrollWidth": 360,
+        "innerWidth": 360,
+        "overflow": false
+      },
+      "history": {
+        "scrollWidth": 360,
+        "innerWidth": 360,
+        "overflow": false
+      },
+      "settings": {
+        "scrollWidth": 360,
+        "innerWidth": 360,
+        "overflow": false
+      }
+    }
+  },
+  "console_errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "page_errors": [],
+  "failed_requests": [],
+  "interactive_checks": {
+    "upload_modal_open_and_escape": {
+      "opened": true,
+      "closed_by_escape": true
+    },
+    "dataset_detail_samples_loaded": true,
+    "workspace_switching_isolation": {
+      "empty_isolated": true,
+      "restored_academic": true
+    },
+    "assistant_graceful_503_ollama_offline": true,
+    "mobile_drawer_open_and_escape": {
+      "opened": true,
+      "closed_by_escape": true
+    }
+  },
+  "performance": {
+    "initial_load_ms": 5353.0,
+    "navigation_timing": {
+      "domContentLoaded": 94,
+      "loadComplete": 95,
+      "transferSize": 906
+    }
+  },
+  "screenshots": [
+    "dashboard_desktop_1440x900.png",
+    "workspaces_desktop_1440x900.png",
+    "datasets_desktop_1440x900.png",
+    "dataset_detail_desktop_1440x900.png",
+    "schema_desktop_1440x900.png",
+    "assistant_desktop_1440x900.png",
+    "history_desktop_1440x900.png",
+    "settings_desktop_1440x900.png",
+    "datasets_upload_modal_desktop_1440x900.png",
+    "schema_relationships_desktop_1440x900.png",
+    "schema_tables_desktop_1440x900.png",
+    "assistant_offline_error_desktop_1440x900.png",
+    "dashboard_laptop_1024x768.png",
+    "schema_laptop_1024x768.png",
+    "dashboard_tablet_768x1024.png",
+    "datasets_tablet_768x1024.png",
+    "schema_tablet_768x1024.png",
+    "dashboard_mobile_390x844.png",
+    "datasets_mobile_390x844.png",
+    "schema_mobile_390x844.png",
+    "assistant_mobile_390x844.png",
+    "dashboard_small_mobile_360x800.png",
+    "assistant_small_mobile_360x800.png",
+    "mobile_drawer_390x844.png"
+  ]
+}

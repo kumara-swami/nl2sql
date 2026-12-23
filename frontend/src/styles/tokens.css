@@ -1,0 +1,138 @@
+:root {
+  /* Brand & Accent Colors */
+  --color-primary-950: #0f172a;
+  --color-primary-900: #1e293b;
+  --color-primary-800: #1e3a5f;
+  --color-primary-700: #312e81;
+  --color-primary-600: #3730a3;
+  --color-primary-500: #4338ca;
+  --color-primary-100: #e0e7ff;
+  --color-primary-50: #eef2ff;
+
+  --color-accent-700: #1d4ed8;
+  --color-accent-600: #2563eb;
+  --color-accent-500: #3b82f6;
+  --color-accent-100: #dbeafe;
+  --color-accent-50: #eff6ff;
+
+  /* Neutrals */
+  --color-bg: #f8fafc;
+  --color-bg-subtle: #f1f5f9;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8fafc;
+  --color-surface-hover: #f1f5f9;
+  --color-sidebar-bg: #0f172a;
+  --color-sidebar-surface: #1e293b;
+  --color-sidebar-border: #1e293b;
+  --color-sidebar-text: #cbd5e1;
+  --color-sidebar-text-muted: #94a3b8;
+  --color-sidebar-text-active: #ffffff;
+
+  /* Borders */
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+  --color-border-focus: #2563eb;
+
+  /* Text */
+  --color-text: #0f172a;
+  --color-text-secondary: #334155;
+  --color-text-muted: #475569;
+  --color-text-subtle: #64748b;
+  --color-text-inverse: #ffffff;
+
+  /* Semantic States (WCAG AA compliant contrast on tinted backgrounds) */
+  --color-success-700: #047857;
+  --color-success-600: #059669;
+  --color-success-100: #d1fae5;
+  --color-success-50: #ecfdf5;
+  --color-success-border: #a7f3d0;
+
+  --color-warning-800: #92400e;
+  --color-warning-700: #b45309;
+  --color-warning-100: #fef3c7;
+  --color-warning-50: #fffbeb;
+  --color-warning-border: #fde68a;
+
+  --color-danger-700: #b91c1c;
+  --color-danger-600: #dc2626;
+  --color-danger-100: #fee2e2;
+  --color-danger-50: #fef2f2;
+  --color-danger-border: #fecaca;
+
+  --color-info-700: #1d4ed8;
+  --color-info-600: #2563eb;
+  --color-info-100: #dbeafe;
+  --color-info-50: #eff6ff;
+  --color-info-border: #bfdbfe;
+
+  /* SQL Syntax Colors (on dark slate #0f172a surface) */
+  --sql-bg: #0f172a;
+  --sql-header-bg: #1e293b;
+  --sql-border: #334155;
+  --sql-text: #e2e8f0;
+  --sql-keyword: #93c5fd;
+  --sql-function: #c4b5fd;
+  --sql-string: #86efac;
+  --sql-number: #fcd34d;
+  --sql-comment: #94a3b8;
+  --sql-identifier: #f8fafc;
+  --sql-operator: #f9a8d4;
+
+  /* Typography */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Telugu", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, Monaco, "Courier New", monospace;
+
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.8125rem;    /* 13px */
+  --text-base: 0.875rem;   /* 14px */
+  --text-md: 0.9375rem;    /* 15px */
+  --text-lg: 1.0625rem;    /* 17px */
+  --text-xl: 1.25rem;      /* 20px */
+  --text-2xl: 1.5rem;      /* 24px */
+  --text-3xl: 1.875rem;    /* 30px */
+
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.65;
+
+  /* Spacing */
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-5: 1.25rem;   /* 20px */
+  --space-6: 1.5rem;    /* 24px */
+  --space-8: 2rem;      /* 32px */
+  --space-10: 2.5rem;   /* 40px */
+
+  /* Layout Dimensions */
+  --sidebar-width: 248px;
+  --topbar-height: 60px;
+  --content-max-width: 1360px;
+
+  /* Border Radius */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* Elevation Shadows */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08), 0 2px 4px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.14), 0 4px 10px rgba(15, 23, 42, 0.06);
+
+  /* Motion */
+  --transition-fast: 120ms ease;
+  --transition-base: 180ms ease;
+
+  /* Z-Index Layers */
+  --z-base: 1;
+  --z-sticky: 20;
+  --z-sidebar: 40;
+  --z-backdrop: 50;
+  --z-drawer: 60;
+  --z-modal: 70;
+  --z-toast: 80;
+}

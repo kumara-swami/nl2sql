@@ -2854,6 +2854,7 @@ def submit_conversation_message(
         conversation_id=conversation_id,
         expected_revision=request.expected_revision,
         idempotency_key=request.idempotency_key,
+        preferred_language=request.preferred_language,
     )
     return _execute_query_pipeline(query_req, require_explicit_workspace=True)
 
